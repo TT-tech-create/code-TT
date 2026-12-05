@@ -1,0 +1,1704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Smart Table Menu &amp; Checkout</title>
+<style>
+:root{
+  --brand-primary:#186343;
+  --brand-dark:#0f422c;
+  --brand-light:#e5f5ec;
+  --brand-accent:#e67e22;
+  --ink:#18251f;
+  --muted:#68776d;
+  --line:#e3e8e1;
+  --card:#ffffff;
+  --bg:#f6f8f5;
+  --radius:16px;
+  --shadow:0 8px 30px rgba(16,40,25,0.07);
+  --header-h:64px;
+  --cart-h:72px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.45 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  padding-bottom:calc(var(--cart-h) + 24px);
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;outline:none}
+button:focus-visible,input:focus-visible{outline:3px solid #9acbb0;outline-offset:2px}
+
+/* ═══════════════════════════════════════
+   TOP APP BAR
+════════════════════════════════════════*/
+.cust-header{
+  position:sticky;
+  top:0;
+  z-index:40;
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  padding:0 16px;
+  height:var(--header-h);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.03);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.brand-logo-img{
+  width:40px;
+  height:40px;
+  flex-shrink:0;
+  border-radius:11px;
+  object-fit:cover;
+  border:1.5px solid var(--line);
+  background:#fff;
+}
+.brand-info{min-width:0}
+.brand-info h1{
+  margin:0;
+  font-size:15.5px;
+  font-weight:900;
+  letter-spacing:-0.4px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.brand-info p{
+  margin:0;
+  font-size:11px;
+  color:var(--muted);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.header-actions{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-shrink:0;
+}
+.table-pill{
+  background:var(--brand-light);
+  color:var(--brand-primary);
+  border:1px solid #c2e6d1;
+  border-radius:20px;
+  padding:5px 10px;
+  font-size:11.5px;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+.nfc-badge{
+  font-size:9.5px;
+  background:var(--brand-primary);
+  color:#fff;
+  padding:2px 6px;
+  border-radius:99px;
+  font-weight:850;
+}
+.table-select{
+  border:0;
+  background:transparent;
+  color:var(--brand-primary);
+  font-weight:850;
+  font-size:12px;
+  cursor:pointer;
+  outline:none;
+  max-width:80px;
+}
+.live-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#10b981;
+  display:inline-block;
+  flex-shrink:0;
+  box-shadow:0 0 0 3px rgba(16,185,129,0.25);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(16,185,129,0.5)}
+  70%{box-shadow:0 0 0 6px rgba(16,185,129,0)}
+  100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}
+}
+.call-waiter-btn{
+  background:#fff0eb;
+  color:#b4491e;
+  border:1px solid #ffd4c4;
+  border-radius:10px;
+  padding:7px 11px;
+  font-size:11.5px;
+  font-weight:750;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  white-space:nowrap;
+}
+
+/* ═══════════════════════════════════════
+   CONTAINER
+════════════════════════════════════════*/
+.container{
+  max-width:880px;
+  margin:0 auto;
+  padding:14px 14px 0;
+}
+
+/* ═══════════════════════════════════════
+   HERO BANNER
+════════════════════════════════════════*/
+.welcome-hero{
+  background:linear-gradient(135deg,var(--brand-dark),var(--brand-primary) 70%,#267753);
+  color:#fff;
+  border-radius:18px;
+  padding:20px 18px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  margin-bottom:14px;
+}
+.hero-tag{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  background:rgba(255,255,255,0.2);
+  display:inline-block;
+  padding:3px 9px;
+  border-radius:6px;
+  margin-bottom:8px;
+}
+.welcome-hero h2{
+  margin:0 0 5px;
+  font-size:clamp(18px,5vw,23px);
+  font-weight:850;
+  letter-spacing:-0.5px;
+}
+.welcome-hero p{
+  margin:0;
+  font-size:12.5px;
+  color:#cce7d8;
+  line-height:1.45;
+}
+.hero-meta{
+  display:flex;
+  gap:12px;
+  margin-top:12px;
+  font-size:11.5px;
+  color:#a5d8b9;
+  flex-wrap:wrap;
+}
+
+/* ═══════════════════════════════════════
+   ACTIVE ORDER BANNER
+════════════════════════════════════════*/
+.active-order-banner{
+  background:linear-gradient(135deg,#fff8e6,#fef3c7);
+  border:1.5px solid #fbd38d;
+  border-radius:14px;
+  padding:12px 14px;
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  cursor:pointer;
+  box-shadow:0 4px 14px rgba(245,158,11,0.12);
+}
+.active-order-left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.active-order-icon{
+  width:40px;
+  height:40px;
+  flex-shrink:0;
+  background:#fff;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+  font-size:20px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.06);
+}
+.active-order-text{min-width:0}
+.active-order-text strong{
+  font-size:13px;
+  color:#9a3412;
+  display:block;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.active-order-text span{
+  font-size:11px;
+  color:#c2410c;
+}
+.view-status-btn{
+  background:#ea580c;
+  color:#fff;
+  padding:8px 12px;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:800;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+
+/* ═══════════════════════════════════════
+   SEARCH & VEG TOGGLE
+════════════════════════════════════════*/
+.search-bar{
+  display:flex;
+  gap:9px;
+  margin-bottom:12px;
+}
+.search-input-wrap{
+  flex:1;
+  position:relative;
+  min-width:0;
+}
+.search-input{
+  width:100%;
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:12px;
+  padding:11px 12px 11px 36px;
+  font-size:14px;
+  outline:none;
+  -webkit-appearance:none;
+}
+.search-icon{
+  position:absolute;
+  left:11px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--muted);
+  font-size:15px;
+  pointer-events:none;
+}
+.veg-toggle{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:0 12px;
+  font-size:12px;
+  font-weight:750;
+  color:#2e7d32;
+  cursor:pointer;
+  user-select:none;
+  flex-shrink:0;
+  white-space:nowrap;
+}
+.veg-toggle input{
+  accent-color:#2e7d32;
+  cursor:pointer;
+  width:15px;
+  height:15px;
+}
+
+/* ═══════════════════════════════════════
+   CATEGORY STRIP
+════════════════════════════════════════*/
+.category-strip{
+  display:flex;
+  gap:7px;
+  overflow-x:auto;
+  padding:2px 0 12px;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+.category-strip::-webkit-scrollbar{display:none}
+.cat-pill{
+  white-space:nowrap;
+  background:#fff;
+  border:1px solid var(--line);
+  padding:8px 15px;
+  border-radius:99px;
+  font-size:12.5px;
+  font-weight:750;
+  color:var(--muted);
+  transition:all 0.15s;
+  flex-shrink:0;
+}
+.cat-pill.active{
+  background:var(--brand-primary);
+  color:#fff;
+  border-color:var(--brand-primary);
+  box-shadow:0 4px 12px rgba(24,99,67,0.25);
+}
+
+/* ═══════════════════════════════════════
+   FOOD CARDS GRID
+════════════════════════════════════════*/
+.menu-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  margin-bottom:16px;
+}
+/* Mobile: single column below 500px */
+@media(max-width:500px){
+  .menu-grid{grid-template-columns:1fr;gap:11px}
+}
+/* Desktop: 3-col above 800px */
+@media(min-width:800px){
+  .menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+.food-card{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  box-shadow:0 4px 15px rgba(0,0,0,0.03);
+  transition:transform 0.15s,box-shadow 0.15s;
+  position:relative;
+}
+.food-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(0,0,0,0.06);
+}
+.food-card.unavailable{opacity:0.65;filter:grayscale(0.4)}
+
+/* Mobile card: horizontal layout */
+@media(max-width:500px){
+  .food-card{
+    flex-direction:row;
+    border-radius:14px;
+    min-height:100px;
+  }
+  .food-img-wrap{
+    width:110px !important;
+    height:auto !important;
+    min-height:100px;
+    flex-shrink:0;
+    border-radius:0;
+  }
+  .food-details{
+    padding:12px 12px 10px !important;
+    flex:1;
+    min-width:0;
+  }
+  .food-title{font-size:14px !important}
+  .food-desc{-webkit-line-clamp:2 !important}
+  .food-bottom{margin-top:8px !important}
+  .diet-badge{top:8px !important;left:8px !important}
+  .food-tag-badge{top:8px !important;right:8px !important;font-size:9px !important;padding:2px 6px !important}
+}
+
+.food-img-wrap{
+  position:relative;
+  width:100%;
+  height:140px;
+  background:#edf2eb;
+  overflow:hidden;
+}
+.food-img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:transform 0.3s ease;
+}
+.food-card:hover .food-img{transform:scale(1.04)}
+.food-emoji-fallback{
+  position:absolute;
+  inset:0;
+  display:none;
+  place-items:center;
+  font-size:50px;
+  background:linear-gradient(135deg,#f9eedc,#e9f4eb);
+}
+.diet-badge{
+  position:absolute;
+  top:9px;
+  left:9px;
+  background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(4px);
+  width:20px;
+  height:20px;
+  border-radius:4px;
+  display:grid;
+  place-items:center;
+  box-shadow:0 2px 6px rgba(0,0,0,0.15);
+}
+.diet-badge.veg{border:1.5px solid #16a34a}
+.diet-badge.veg::after{content:'';width:8px;height:8px;border-radius:50%;background:#16a34a}
+.diet-badge.nonveg{border:1.5px solid #dc2626}
+.diet-badge.nonveg::after{content:'';width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid #dc2626}
+.food-tag-badge{
+  position:absolute;
+  top:9px;
+  right:9px;
+  background:rgba(18,54,36,0.85);
+  backdrop-filter:blur(4px);
+  color:#fff;
+  font-size:9.5px;
+  font-weight:800;
+  letter-spacing:0.5px;
+  padding:3px 7px;
+  border-radius:5px;
+}
+.food-details{
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  flex:1;
+}
+.food-title{
+  margin:0 0 4px;
+  font-size:14.5px;
+  font-weight:850;
+  letter-spacing:-0.3px;
+  color:var(--ink);
+}
+.food-desc{
+  margin:0 0 auto;
+  font-size:11.5px;
+  color:var(--muted);
+  line-height:1.4;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+
+/* ═══════════════════════════════════════
+   PRICING
+════════════════════════════════════════*/
+.food-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:10px;
+  padding-top:9px;
+  border-top:1px solid #f2f5f1;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.price-container{display:flex;flex-direction:column}
+.price-row{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.discounted-price{font-size:16px;font-weight:900;color:var(--ink)}
+.original-price{font-size:12px;color:#94a3b8;text-decoration:line-through;font-weight:600}
+.discount-save-tag{
+  font-size:9.5px;
+  font-weight:850;
+  color:#15803d;
+  background:#dcfce7;
+  padding:1px 5px;
+  border-radius:4px;
+  display:inline-block;
+  margin-top:2px;
+}
+
+/* ═══════════════════════════════════════
+   QTY STEPPER & ADD BUTTON
+════════════════════════════════════════*/
+.qty-stepper{
+  display:inline-flex;
+  align-items:center;
+  background:var(--brand-light);
+  border:1.5px solid #b8e0c8;
+  border-radius:8px;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.qty-stepper button{
+  background:transparent;
+  color:var(--brand-primary);
+  font-weight:850;
+  font-size:17px;
+  width:30px;
+  height:30px;
+  display:grid;
+  place-items:center;
+}
+.qty-stepper button:hover{background:rgba(24,99,67,0.15)}
+.qty-stepper span{
+  font-size:13px;
+  font-weight:900;
+  color:var(--brand-dark);
+  min-width:22px;
+  text-align:center;
+}
+.add-btn{
+  background:var(--brand-light);
+  color:var(--brand-primary);
+  border:1.5px solid #b8e0c8;
+  border-radius:8px;
+  padding:6px 14px;
+  font-size:12.5px;
+  font-weight:850;
+  transition:all 0.15s;
+  flex-shrink:0;
+}
+.add-btn:hover{background:var(--brand-primary);color:#fff}
+.sold-out-badge{
+  font-size:11px;
+  font-weight:800;
+  color:#dc2626;
+  background:#fee2e2;
+  padding:4px 9px;
+  border-radius:6px;
+}
+
+/* ═══════════════════════════════════════
+   FLOATING CART BAR
+════════════════════════════════════════*/
+.cart-floating-bar{
+  position:fixed;
+  bottom:12px;
+  left:50%;
+  transform:translateX(-50%);
+  width:calc(100% - 24px);
+  max-width:540px;
+  background:var(--brand-primary);
+  color:#fff;
+  border-radius:16px;
+  padding:11px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  box-shadow:0 12px 40px rgba(15,66,44,0.45);
+  z-index:45;
+  animation:slideUp 0.25s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes slideUp{
+  from{transform:translate(-50%,50px);opacity:0}
+  to{transform:translate(-50%,0);opacity:1}
+}
+.cart-bar-info{display:flex;flex-direction:column}
+.cart-bar-items{font-size:11.5px;color:#c7e6d4;font-weight:600}
+.cart-bar-total{font-size:17px;font-weight:900}
+.cart-checkout-btn{
+  background:#fff;
+  color:var(--brand-dark);
+  border-radius:11px;
+  padding:10px 18px;
+  font-weight:900;
+  font-size:13px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  box-shadow:0 3px 10px rgba(0,0,0,0.12);
+  flex-shrink:0;
+}
+.cart-checkout-btn:hover{background:#f0faf3}
+
+/* ═══════════════════════════════════════
+   MODALS
+════════════════════════════════════════*/
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(15,28,21,0.72);
+  backdrop-filter:blur(5px);
+  display:grid;
+  place-items:end center;
+  padding:0;
+  z-index:60;
+  animation:fadeIn 0.2s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-card{
+  background:#fff;
+  border-radius:22px 22px 0 0;
+  width:100%;
+  max-width:600px;
+  max-height:92vh;
+  overflow-y:auto;
+  box-shadow:0 -8px 40px rgba(0,0,0,0.25);
+  padding:0 0 env(safe-area-inset-bottom,16px);
+  position:relative;
+  animation:slideUp2 0.28s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes slideUp2{from{transform:translateY(80px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* Pull handle */
+.modal-card::before{
+  content:'';
+  display:block;
+  width:36px;
+  height:4px;
+  background:#e2e8e0;
+  border-radius:99px;
+  margin:12px auto 0;
+}
+.modal-inner{padding:16px 18px 24px}
+
+/* On desktop, center modal */
+@media(min-width:600px){
+  .modal-overlay{place-items:center;padding:16px}
+  .modal-card{
+    border-radius:22px;
+    max-width:520px;
+    max-height:88vh;
+  }
+  .modal-card::before{display:none}
+  .modal-inner{padding:22px 22px 24px}
+}
+
+.modal-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:14px;
+  border-bottom:1px solid var(--line);
+  padding-bottom:12px;
+}
+.modal-header h3{
+  margin:0;
+  font-size:18px;
+  font-weight:850;
+  letter-spacing:-0.4px;
+}
+.modal-close{
+  background:#f1f4ee;
+  border-radius:50%;
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  font-size:17px;
+  color:var(--muted);
+  flex-shrink:0;
+}
+
+/* ═══════════════════════════════════════
+   BILL & SUMMARY
+════════════════════════════════════════*/
+.bill-summary{
+  background:#f8faf6;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px 15px;
+  margin:14px 0;
+}
+.bill-row{
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+.bill-row.savings{
+  color:#15803d;
+  font-weight:750;
+  background:#dcfce7;
+  padding:6px 10px;
+  border-radius:8px;
+}
+.bill-row.total{
+  border-top:1px dashed var(--line);
+  padding-top:10px;
+  margin-top:8px;
+  color:var(--ink);
+  font-size:16px;
+  font-weight:900;
+}
+
+/* ═══════════════════════════════════════
+   RAZORPAY MODAL
+════════════════════════════════════════*/
+.rzp-checkout-box{
+  background:#0c2340;
+  border-radius:0;
+  color:#fff;
+  overflow:hidden;
+}
+@media(min-width:600px){.rzp-checkout-box{border-radius:18px}}
+.rzp-top{
+  padding:16px 18px;
+  background:#091a30;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.rzp-body{padding:18px}
+.rzp-method-btn{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:13px 14px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:12px;
+  color:#fff;
+  margin-bottom:10px;
+  transition:all 0.15s;
+}
+.rzp-method-btn:hover,
+.rzp-method-btn:active{
+  background:rgba(255,255,255,0.12);
+  border-color:#38bdf8;
+}
+
+/* ═══════════════════════════════════════
+   AI FAB
+════════════════════════════════════════*/
+.ai-fab{
+  position:fixed;
+  bottom:18px;
+  right:16px;
+  background:linear-gradient(135deg,#7c3aed,#4f46e5);
+  color:#fff;
+  border-radius:99px;
+  padding:10px 16px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+  font-weight:850;
+  box-shadow:0 10px 30px rgba(124,58,237,0.45);
+  z-index:38;
+  transition:bottom 0.25s cubic-bezier(0.16,1,0.3,1);
+}
+.ai-fab.has-cart{
+  bottom:calc(var(--cart-h) + 14px);
+}
+.ai-fab-label{display:none}
+@media(min-width:420px){.ai-fab-label{display:inline}}
+
+/* ═══════════════════════════════════════
+   TOAST
+════════════════════════════════════════*/
+.toast-msg{
+  position:fixed;
+  bottom:calc(var(--cart-h) + 10px);
+  left:50%;
+  transform:translateX(-50%);
+  background:#142d20;
+  color:#fff;
+  padding:12px 20px;
+  border-radius:12px;
+  font-size:13px;
+  font-weight:750;
+  box-shadow:var(--shadow);
+  z-index:90;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  white-space:nowrap;
+  max-width:calc(100vw - 32px);
+  white-space:normal;
+}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+
+/* ═══════════════════════════════════════
+   DESKTOP TWEAKS
+════════════════════════════════════════*/
+@media(min-width:800px){
+  body{padding-bottom:calc(var(--cart-h) + 32px)}
+  .container{padding:18px 20px 0}
+  .welcome-hero{padding:28px 26px}
+  .welcome-hero h2{font-size:26px}
+  .cust-header{padding:0 24px;height:68px}
+  .brand-logo-img{width:44px;height:44px}
+  .brand-info h1{font-size:17px}
+  .call-waiter-btn{padding:9px 14px;font-size:12px}
+}
+
+/* Spin animation for payment loader */
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+</style>
+<!-- ══ Supabase Real-Time Engine ══ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+</head>
+<body>
+
+<!-- Customer Header -->
+<header class="cust-header">
+  <div class="brand">
+    <img id="restLogoImg" class="brand-logo-img" src="" alt="Restaurant Logo">
+    <div class="brand-info">
+      <h1 id="restTitle">Loading Dining Menu...</h1>
+      <p id="restSubtitle">Smart Table Menu</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="table-pill">
+      <span class="live-dot"></span>
+      <span id="nfcIndicator" class="nfc-badge">NFC</span>
+      <select id="tableSelector" class="table-select" aria-label="Select Table Number">
+        <!-- 1 to 20 dynamically populated -->
+      </select>
+    </div>
+    <button class="call-waiter-btn" id="callWaiterBtn" title="Request waiter assistance at your table">🔔 Waiter</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Active Order Alert -->
+  <div id="activeOrderAlert" class="active-order-banner" style="display:none;" onclick="window.TapCustomer.openBillModal()">
+    <div class="active-order-left">
+      <div class="active-order-icon">🧾</div>
+      <div class="active-order-text">
+        <strong id="activeOrderTitle">Active Order Placed</strong>
+        <span id="activeOrderSubtitle">Tap here to view Bill &amp; Kitchen Progress</span>
+      </div>
+    </div>
+    <div class="view-status-btn">View Bill →</div>
+  </div>
+
+  <!-- Hero Banner -->
+  <div class="welcome-hero" id="heroBanner">
+    <div class="hero-tag" id="heroTag">Special Dine-in Offers</div>
+    <h2 id="heroHeadline">What would you like to savor today?</h2>
+    <p id="heroSubline">Save more with our discounted chef specials! Pay securely via Razorpay or Cash at table.</p>
+    <div class="hero-meta">
+      <span>● Real-time Kitchen Sync</span>
+      <span>⏱ 15-20 min Prep</span>
+      <span id="heroTableStatus">📍 Table Active</span>
+    </div>
+  </div>
+
+  <!-- Search & Veg Toggle -->
+  <div class="search-bar">
+    <div class="search-input-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="foodSearch" class="search-input" placeholder="Search pizza, biryani, drinks...">
+    </div>
+    <label class="veg-toggle">
+      <input type="checkbox" id="vegOnlyFilter">
+      <span>Veg Only</span>
+    </label>
+  </div>
+
+  <!-- Categories -->
+  <div class="category-strip" id="categoryStrip"></div>
+
+  <!-- Food Items Grid -->
+  <div class="menu-grid" id="menuGrid"></div>
+</div>
+
+<!-- AI Dining Concierge FAB -->
+<button class="ai-fab" id="openAiBtn" onclick="window.TapCustomer.openAiChat()">
+  <span>✨</span><span class="ai-fab-label">TapAI Concierge</span>
+</button>
+
+<!-- Floating Cart Bar -->
+<div id="cartBar" class="cart-floating-bar" style="display:none;">
+  <div class="cart-bar-info">
+    <span class="cart-bar-items" id="cartItemCount">0 items</span>
+    <span class="cart-bar-total" id="cartTotalSum">₹0</span>
+  </div>
+  <button class="cart-checkout-btn" id="openCartBtn" type="button" onclick="window.TapCustomer.openCartModal()">
+    <span>View Cart &amp; Pay</span> →
+  </button>
+</div>
+
+<!-- Modal Container -->
+<div id="modalContainer" style="display:none;"></div>
+<div id="toastRoot"></div>
+
+<script>
+/**
+ * TapTable Customer Window — Mobile-first responsive version
+ */
+(function(){
+  const SYNC_CHANNEL_NAME = 'taptable_live_sync';
+  const STORAGE_KEY = 'taptable_saas_store_v5';
+  const bc = ('BroadcastChannel' in window) ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const activeRestId = urlParams.get('rest') || urlParams.get('r') || 'green_table';
+  let currentTable = parseInt(urlParams.get('table') || urlParams.get('t'), 10) || 4;
+  let isNfcLocked = !!(urlParams.get('table') || urlParams.get('t'));
+
+  let store = loadStore();
+  let activeRestaurant = (store.restaurants && store.restaurants[activeRestId]) || getDefaultRestaurants()[activeRestId] || getDefaultRestaurants()['green_table'];
+
+  let currentCategory = 'All';
+  let searchQuery = '';
+  let vegOnly = false;
+  let cart = {};
+  let activeCustomerOrder = null;
+
+  const money = n => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+  function getDefaultRestaurants(){
+    return {
+      'green_table': {
+        id: 'green_table',
+        name: 'The Green Table & Lounge',
+        subtitle: 'Fine Dining · Bar · Indore',
+        logo: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=120&q=80',
+        primaryColor: '#186343',
+        darkColor: '#0f422c',
+        lightColor: '#e5f5ec',
+        razorpayKey: 'rzp_test_greentable',
+        tagline: 'Fresh flavours · Artisan dining'
+      },
+      'urban_brew': {
+        id: 'urban_brew',
+        name: 'Urban Brew Cafe & Roastery',
+        subtitle: 'Artisan Coffee & Bakery · Bangalore',
+        logo: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=120&q=80',
+        primaryColor: '#854d0e',
+        darkColor: '#422006',
+        lightColor: '#fef9c3',
+        razorpayKey: 'rzp_test_urbanbrew',
+        tagline: 'Freshly roasted single origin beans & bakes'
+      },
+      'spice_route': {
+        id: 'spice_route',
+        name: 'Spice Route Royal Kitchen',
+        subtitle: 'Royal Mughlai & Kebabs · Delhi',
+        logo: 'https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=120&q=80',
+        primaryColor: '#991b1b',
+        darkColor: '#450a0a',
+        lightColor: '#fee2e2',
+        razorpayKey: 'rzp_test_spiceroute',
+        tagline: 'Legacy handi biryanis & clay oven kebabs'
+      }
+    };
+  }
+
+  function getDefaultSeed(){
+    return {
+      restaurants: getDefaultRestaurants(),
+      activeRestId: 'green_table',
+      menuItems: [
+        { id: 1, restId: 'green_table', name: 'Wood-fired Margherita Pizza', category: 'Cafe Specials', originalPrice: 349, price: 299, emoji: '🍕', img: 'https://images.unsplash.com/photo-1604382355076-af4b0eb60143?auto=format&fit=crop&w=600&q=80', desc: 'San Marzano tomato base, fresh buffalo mozzarella, aromatic basil & olive oil', veg: true, badge: '14% OFF', available: true },
+        { id: 2, restId: 'green_table', name: 'Gourmet Truffle & Cheese Burger', category: 'Cafe Specials', originalPrice: 299, price: 249, emoji: '🍔', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80', desc: 'Char-grilled patty with melted cheddar, caramelized onions, truffle aioli', veg: true, badge: 'Bestseller', available: true },
+        { id: 3, restId: 'green_table', name: 'Creamy Alfredo Penne Pasta', category: 'Cafe Specials', originalPrice: 320, price: 279, emoji: '🍝', img: 'https://images.unsplash.com/photo-1621996346565-e3d5d6281691?auto=format&fit=crop&w=600&q=80', desc: 'Penne in rich garlic parmesan cream sauce with herb mushrooms & olives', veg: true, badge: '13% OFF', available: true },
+        { id: 4, restId: 'green_table', name: 'Loaded Peri-Peri Cheese Fries', category: 'Cafe Specials', originalPrice: 220, price: 189, emoji: '🍟', img: 'https://images.unsplash.com/photo-1576107232684-1279f3908594?auto=format&fit=crop&w=600&q=80', desc: 'Crispy skin-on french fries with peri-peri spices & warm liquid cheese', veg: true, badge: 'Hot Pick', available: true },
+        { id: 5, restId: 'green_table', name: 'Avocado Sourdough Toast', category: 'Cafe Specials', originalPrice: 250, price: 219, emoji: '🥑', img: 'https://images.unsplash.com/photo-1588137378633-dea1336ce1e2?auto=format&fit=crop&w=600&q=80', desc: 'Toasted sourdough with smashed hass avocado, cherry tomatoes & feta', veg: true, available: true },
+        { id: 6, restId: 'green_table', name: 'Smoky Tandoori Paneer Tikka', category: 'Starters', originalPrice: 310, price: 260, emoji: '🍢', img: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80', desc: 'Marinated cottage cheese charred in tandoor with bell peppers & chutney', veg: true, badge: 'Signature', available: true },
+        { id: 7, restId: 'green_table', name: 'Crispy American Corn Salt & Pepper', category: 'Starters', originalPrice: 210, price: 179, emoji: '🌽', img: 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?auto=format&fit=crop&w=600&q=80', desc: 'Golden fried sweet corn tossed with spring onions & cracked pepper', veg: true, available: true },
+        { id: 8, restId: 'green_table', name: 'Sizzling Mexican Nachos Supreme', category: 'Starters', originalPrice: 260, price: 229, emoji: '🧀', img: 'https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=600&q=80', desc: 'Tortilla chips baked with cheddar, jalapenos, fresh salsa & sour cream', veg: true, available: true },
+        { id: 9, restId: 'green_table', name: 'Shahi Butter Paneer Makhani', category: 'Main Course', originalPrice: 340, price: 290, emoji: '🍛', img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=600&q=80', desc: 'Velvety cashew & tomato gravy with fresh cottage cheese & cream', veg: true, badge: 'House Favorite', available: true },
+        { id: 10, restId: 'green_table', name: 'Dal Makhani Slow-Cooked Overnight', category: 'Main Course', originalPrice: 280, price: 240, emoji: '🥘', img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80', desc: 'Traditional black urad lentils braised for 14 hours with churned butter', veg: true, available: true },
+        { id: 11, restId: 'green_table', name: 'Hyderabadi Veg Dum Biryani', category: 'Main Course', originalPrice: 270, price: 230, emoji: '🍚', img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80', desc: 'Long grain aged basmati rice slow-cooked in handi with saffron & raita', veg: true, badge: 'Bestseller', available: true },
+        { id: 12, restId: 'green_table', name: 'Garlic Butter Naan Platter', category: 'Main Course', originalPrice: 150, price: 130, emoji: '🫓', img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80', desc: 'Freshly baked tandoori breads infused with roasted garlic & butter', veg: true, available: true },
+        { id: 13, restId: 'green_table', name: 'Fresh Mint Virgin Mojito', category: 'Bar & Drinks', originalPrice: 190, price: 160, emoji: '🍹', img: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=600&q=80', desc: 'Muddled fresh mint leaves, lime wedges, cane sugar & sparkling soda', veg: true, badge: 'Bar Favorite', available: true },
+        { id: 14, restId: 'green_table', name: 'Blue Ocean Curacao Lagoon', category: 'Bar & Drinks', originalPrice: 210, price: 180, emoji: '🍸', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80', desc: 'Tropical citrus blend of blue curacao essence, sprite & cracked ice', veg: true, available: true },
+        { id: 15, restId: 'green_table', name: 'Artisan Cold Brew Hazelnut Coffee', category: 'Bar & Drinks', originalPrice: 180, price: 150, emoji: '🥤', img: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=600&q=80', desc: '16-hour steeped Arabica cold brew with rich hazelnut ganache', veg: true, available: true },
+        { id: 16, restId: 'green_table', name: 'Sizzling Chocolate Brownie Sundae', category: 'Desserts', originalPrice: 250, price: 210, emoji: '🍨', img: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=80', desc: 'Warm fudge brownie on sizzling plate with vanilla gelato & hot fudge', veg: true, badge: 'Bestseller', available: true },
+        { id: 17, restId: 'green_table', name: 'New York Blueberry Cheesecake', category: 'Desserts', originalPrice: 270, price: 230, emoji: '🍰', img: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=600&q=80', desc: 'Baked cream cheese slice with wild blueberry compote on graham crust', veg: true, available: true },
+        { id: 101, restId: 'urban_brew', name: 'Artisan Pour-Over Ethiopian Roast', category: 'Bar & Drinks', originalPrice: 260, price: 210, emoji: '☕', img: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80', desc: 'Single origin Yirgacheffe with floral jasmine and bergamot notes', veg: true, badge: 'Bestseller', available: true },
+        { id: 102, restId: 'urban_brew', name: 'Double Belgian Dark Chocolate Waffle', category: 'Cafe Specials', originalPrice: 310, price: 259, emoji: '🧇', img: 'https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=600&q=80', desc: 'Crispy malted waffle with 70% dark Belgian ganache & toasted almonds', veg: true, badge: '16% OFF', available: true },
+        { id: 103, restId: 'urban_brew', name: 'Smashed Hass Avocado & Truffle Bagel', category: 'Cafe Specials', originalPrice: 290, price: 239, emoji: '🥯', img: 'https://images.unsplash.com/photo-1588137378633-dea1336ce1e2?auto=format&fit=crop&w=600&q=80', desc: 'Toasted sesame bagel with guacamole, pickled radish and micro-greens', veg: true, badge: '18% OFF', available: true },
+        { id: 104, restId: 'urban_brew', name: 'Iced Caramel Macchiato Frappe', category: 'Bar & Drinks', originalPrice: 240, price: 199, emoji: '🥤', img: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=600&q=80', desc: 'Chilled espresso whipped with organic cream and fleur de sel caramel', veg: true, badge: '17% OFF', available: true },
+        { id: 105, restId: 'urban_brew', name: 'Wild Berry Crumble Tart', category: 'Desserts', originalPrice: 230, price: 189, emoji: '🥧', img: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80', desc: 'Butter shortcrust loaded with blueberries, raspberries and clotted cream', veg: true, available: true },
+        { id: 201, restId: 'spice_route', name: 'Dum Handi Veg Dum Biryani', category: 'Main Course', originalPrice: 380, price: 320, emoji: '🍚', img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80', desc: 'Layered sealed clay pot basmati with fresh kewra water, saffron & burani raita', veg: true, badge: 'Royal Special', available: true },
+        { id: 202, restId: 'spice_route', name: 'Murgh Malai Reshmi Tikka', category: 'Starters', originalPrice: 420, price: 359, emoji: '🍗', img: 'https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?auto=format&fit=crop&w=600&q=80', desc: 'Charcoal charred chicken tenders marinated in cardamom, cashew cream & cheese', veg: false, badge: '15% OFF', available: true },
+        { id: 203, restId: 'spice_route', name: 'Slow-Simmered Dal Bukhara', category: 'Main Course', originalPrice: 340, price: 289, emoji: '🥘', img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80', desc: 'Overnight 18-hour simmered black lentils finished with smoked churned butter', veg: true, badge: '15% OFF', available: true },
+        { id: 204, restId: 'spice_route', name: 'Paneer Angara Claypot Sizzler', category: 'Starters', originalPrice: 360, price: 309, emoji: '🍢', img: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80', desc: 'Spiced cottage cheese charred over glowing embers with mint dip', veg: true, badge: 'Bestseller', available: true },
+        { id: 205, restId: 'spice_route', name: 'Royal Kesar Pista Matka Kulfi', category: 'Desserts', originalPrice: 190, price: 149, emoji: '🍨', img: 'https://images.unsplash.com/photo-1505394033641-40c6ad1178d7?auto=format&fit=crop&w=600&q=80', desc: 'Traditional slow-reduced milk kulfi set in earthen pots with Iranian saffron', veg: true, badge: '22% OFF', available: true },
+        { id: 206, restId: 'spice_route', name: 'Rooh Afza Royal Sherbet Cooler', category: 'Bar & Drinks', originalPrice: 160, price: 120, emoji: '🍹', img: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=600&q=80', desc: 'Rose essence refresher with basil seeds, fresh lemon juice & crushed ice', veg: true, badge: '25% OFF', available: true }
+      ],
+      orders: [],
+      tables: Array.from({length:20}, (_,i)=>({ id: i+1, tag: 'NFC-'+String(i+1).padStart(3,'0'), active: true })),
+      transactions: [],
+      orderCounter: 1050,
+      txCounter: 8850
+    };
+  }
+
+  function loadStore(){
+    try {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if(data){
+        const parsed = JSON.parse(data);
+        const seed = getDefaultSeed();
+        if(!parsed.menuItems || !parsed.menuItems.some(x => x.restId === 'urban_brew')){
+          parsed.menuItems = [...(parsed.menuItems || []), ...seed.menuItems.filter(x => x.restId !== 'green_table')];
+          saveStore(parsed);
+        }
+        return parsed;
+      }
+    } catch(e){}
+    const seed = getDefaultSeed();
+    saveStore(seed);
+    return seed;
+  }
+
+  function saveStore(st){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch(e){}
+  }
+
+  function broadcast(type, payload){
+    const msg = { type, payload, restId: activeRestaurant.id, sender: 'customer', timestamp: Date.now() };
+    if(bc) bc.postMessage(msg);
+  }
+
+  if(bc){
+    bc.onmessage = (event) => {
+      const { type, payload, restId } = event.data || {};
+      if(restId && restId !== activeRestaurant.id) return;
+      handleIncomingMessage(type, payload);
+    };
+  }
+
+  window.addEventListener('storage', (e) => {
+    if(e.key === STORAGE_KEY){
+      store = loadStore();
+      applyBranding();
+      renderMenu();
+      checkActiveOrder();
+    }
+  });
+
+  function handleIncomingMessage(type, payload){
+    if(type === 'ORDER_STATUS_CHANGED'){
+      store = loadStore();
+      if(activeCustomerOrder && activeCustomerOrder.id === payload.orderId){
+        activeCustomerOrder.status = payload.status;
+        const msg = (payload.status === 'Prepared' || payload.status === 'Ready')
+          ? '🎉 Food is Prepared! Ready at Table.'
+          : `🎉 Order Status: ${payload.status}`;
+        showToast(msg);
+        updateActiveOrderBanner();
+        if(document.getElementById('billModalRoot')) openBillModal();
+      }
+    } else if(type === 'PAYMENT_MARKED_PAID'){
+      store = loadStore();
+      if(activeCustomerOrder && activeCustomerOrder.id === payload.orderId){
+        activeCustomerOrder.payment = 'Paid';
+        if(window.TapSupabase && window.TapSupabase.isConfigured()){
+          window.TapSupabase.recordPayment({ order_id: payload.orderId, restaurant_id: activeRestaurant.id, amount: activeCustomerOrder.total, method: activeCustomerOrder.method || 'Cash at Table', status: 'Paid' }).catch(() => {});
+        }
+        showToast('✓ Cash Payment Confirmed by Cashier!');
+        updateActiveOrderBanner();
+        if(document.getElementById('billModalRoot')) openBillModal();
+      }
+    } else if(type === 'MENU_UPDATED'){
+      store = loadStore();
+      renderMenu();
+      showToast('ℹ️ Menu items refreshed by kitchen');
+    } else if(type === 'RESTAURANT_PROFILE_UPDATED'){
+      store = loadStore();
+      if(store.restaurants && store.restaurants[activeRestaurant.id]){
+        activeRestaurant = store.restaurants[activeRestaurant.id];
+        applyBranding();
+      }
+    }
+  }
+
+  function applyBranding(){
+    document.getElementById('restLogoImg').src = activeRestaurant.logo;
+    document.getElementById('restTitle').textContent = activeRestaurant.name;
+    document.getElementById('restSubtitle').textContent = activeRestaurant.subtitle;
+    document.documentElement.style.setProperty('--brand-primary', activeRestaurant.primaryColor || '#186343');
+    document.documentElement.style.setProperty('--brand-dark', activeRestaurant.darkColor || '#0f422c');
+    document.documentElement.style.setProperty('--brand-light', activeRestaurant.lightColor || '#e5f5ec');
+    document.getElementById('heroHeadline').textContent = `Welcome to ${activeRestaurant.name}!`;
+    document.getElementById('heroTableStatus').textContent = `📍 Table ${String(currentTable).padStart(2,'0')} Active`;
+  }
+
+  function init(){
+    applyBranding();
+    const sel = document.getElementById('tableSelector');
+    sel.innerHTML = Array.from({length:20}, (_,i) => `
+      <option value="${i+1}" ${i+1 === currentTable ? 'selected' : ''}>Table ${String(i+1).padStart(2,'0')}</option>
+    `).join('');
+    sel.onchange = (e) => {
+      currentTable = parseInt(e.target.value, 10);
+      document.getElementById('heroTableStatus').textContent = `📍 Table ${String(currentTable).padStart(2,'0')} Active`;
+      checkActiveOrder();
+      renderMenu();
+      showToast(`Switched to Table ${String(currentTable).padStart(2,'0')}`);
+    };
+
+    if(isNfcLocked){ document.getElementById('nfcIndicator').textContent = 'NFC Tap'; }
+
+    document.getElementById('callWaiterBtn').onclick = () => {
+      broadcast('CALL_WAITER', { table: currentTable, restId: activeRestaurant.id, time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) });
+      showToast('🔔 Waiter has been notified for Table ' + currentTable);
+    };
+
+    document.getElementById('foodSearch').oninput = (e) => { searchQuery = e.target.value.trim().toLowerCase(); renderMenu(); };
+    document.getElementById('vegOnlyFilter').onchange = (e) => { vegOnly = e.target.checked; renderMenu(); };
+
+    renderCategories();
+    renderMenu();
+    checkActiveOrder();
+
+    if(window.TapSupabase && window.TapSupabase.isConfigured()){
+      window.TapSupabase.getMenuItems(activeRestaurant.id).then(items => {
+        if(items && items.length){
+          store = loadStore();
+          const catMap = { 'Starters': 'Starters', 'Main Course': 'Main Course', 'Bar & Drinks': 'Bar & Drinks', 'Desserts': 'Desserts', 'Cafe Specials': 'Cafe Specials' };
+          const mapped = items.map(it => ({ id: it.id, restId: it.restaurant_id || activeRestaurant.id, name: it.name, category: catMap[it.category] || it.category, price: it.price, originalPrice: it.original_price || it.price, desc: it.description || '', img: it.image_url || '', emoji: it.emoji || '🍽️', veg: it.is_veg !== false, badge: it.badge || '', available: it.is_available !== false }));
+          store.menuItems = mapped;
+          saveStore(store);
+          renderCategories();
+          renderMenu();
+        }
+      }).catch(() => {});
+
+      window.TapSupabase.subscribeToMenu(activeRestaurant.id, () => {
+        window.TapSupabase.getMenuItems(activeRestaurant.id).then(items => {
+          if(items && items.length){
+            store = loadStore();
+            const catMap = { 'Starters': 'Starters', 'Main Course': 'Main Course', 'Bar & Drinks': 'Bar & Drinks', 'Desserts': 'Desserts', 'Cafe Specials': 'Cafe Specials' };
+            store.menuItems = items.map(it => ({ id: it.id, restId: it.restaurant_id || activeRestaurant.id, name: it.name, category: catMap[it.category] || it.category, price: it.price, originalPrice: it.original_price || it.price, desc: it.description || '', img: it.image_url || '', emoji: it.emoji || '🍽️', veg: it.is_veg !== false, badge: it.badge || '', available: it.is_available !== false }));
+            saveStore(store);
+            renderCategories();
+            renderMenu();
+            showToast('ℹ️ Menu refreshed from cloud');
+          }
+        }).catch(() => {});
+      });
+    }
+  }
+
+  function checkActiveOrder(){
+    const tableOrders = (store.orders || []).filter(o => o.table === currentTable && o.restId === activeRestaurant.id && o.status !== 'Completed');
+    if(tableOrders.length > 0){ activeCustomerOrder = tableOrders[0]; updateActiveOrderBanner(); }
+    else { activeCustomerOrder = null; document.getElementById('activeOrderAlert').style.display = 'none'; }
+  }
+
+  function updateActiveOrderBanner(){
+    const banner = document.getElementById('activeOrderAlert');
+    if(!activeCustomerOrder || (activeCustomerOrder.status === 'Served' && activeCustomerOrder.payment === 'Paid')){ banner.style.display = 'none'; return; }
+    banner.style.display = 'flex';
+    const isPrepared = (activeCustomerOrder.status === 'Prepared' || activeCustomerOrder.status === 'Ready');
+    const displayStatus = isPrepared ? 'Order Prepared ✓' : activeCustomerOrder.status;
+    const paymentText = activeCustomerOrder.payment === 'Paid' ? `Paid via Razorpay ✓ ${isPrepared ? '· Prepared' : ''}` : `Cash Pending ${isPrepared ? '(Prepared)' : ''}`;
+    document.getElementById('activeOrderTitle').textContent = `Bill Ready · ${activeCustomerOrder.id} (Table ${currentTable})`;
+    document.getElementById('activeOrderSubtitle').textContent = `Status: ${displayStatus} · ${paymentText}`;
+  }
+
+  function renderCategories(){
+    const items = (store.menuItems || []).filter(i => !i.restId || i.restId === activeRestaurant.id);
+    const categories = ['All', ...new Set(items.map(i => i.category))];
+    const strip = document.getElementById('categoryStrip');
+    strip.innerHTML = categories.map(cat => `
+      <button class="cat-pill ${cat === currentCategory ? 'active' : ''}" data-cat="${cat}">${cat}</button>
+    `).join('');
+    strip.querySelectorAll('.cat-pill').forEach(btn => {
+      btn.onclick = () => { currentCategory = btn.dataset.cat; renderCategories(); renderMenu(); };
+    });
+  }
+
+  function renderMenu(){
+    const grid = document.getElementById('menuGrid');
+    const items = (store.menuItems || []).filter(item => {
+      const matchRest = (!item.restId || item.restId === activeRestaurant.id);
+      const matchesCat = (currentCategory === 'All' || item.category === currentCategory);
+      const matchesSearch = !searchQuery || item.name.toLowerCase().includes(searchQuery) || (item.desc && item.desc.toLowerCase().includes(searchQuery));
+      const matchesVeg = !vegOnly || item.veg;
+      return matchRest && matchesCat && matchesSearch && matchesVeg;
+    });
+
+    if(items.length === 0){
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div style="font-size:40px;margin-bottom:8px">🍲</div><strong style="font-size:16px;display:block">No dishes match your search</strong></div>`;
+      updateCartBar();
+      return;
+    }
+
+    grid.innerHTML = items.map(item => {
+      const inCartQty = cart[item.id] || 0;
+      const isAvailable = item.available !== false;
+      const orig = item.originalPrice || (item.price + 40);
+      const discountPct = Math.round(((orig - item.price) / orig) * 100);
+
+      return `
+        <div class="food-card ${!isAvailable ? 'unavailable' : ''}">
+          <div class="food-img-wrap">
+            <img class="food-img" src="${item.img || ''}" alt="${escapeHtml(item.name)}" loading="lazy"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='grid';">
+            <div class="food-emoji-fallback">${item.emoji || '🍽️'}</div>
+            <div class="diet-badge ${item.veg ? 'veg' : 'nonveg'}" title="${item.veg ? 'Veg' : 'Non-Veg'}"></div>
+            ${item.badge ? `<div class="food-tag-badge">${item.badge}</div>` : ''}
+          </div>
+
+          <div class="food-details">
+            <h3 class="food-title">${escapeHtml(item.name)}</h3>
+            <p class="food-desc">${escapeHtml(item.desc || '')}</p>
+
+            <div class="food-bottom">
+              <div class="price-container">
+                <div class="price-row">
+                  <span class="discounted-price">${money(item.price)}</span>
+                  ${orig > item.price ? `<span class="original-price">${money(orig)}</span>` : ''}
+                </div>
+                ${orig > item.price ? `<span class="discount-save-tag">${discountPct}% OFF · Save ${money(orig - item.price)}</span>` : ''}
+              </div>
+
+              ${!isAvailable ? `<span class="sold-out-badge">Sold Out</span>` : inCartQty > 0 ? `
+                <div class="qty-stepper">
+                  <button type="button" onclick="window.TapCustomer.updateQty(${item.id}, -1)">−</button>
+                  <span>${inCartQty}</span>
+                  <button type="button" onclick="window.TapCustomer.updateQty(${item.id}, 1)">+</button>
+                </div>
+              ` : `<button type="button" class="add-btn" onclick="window.TapCustomer.updateQty(${item.id}, 1)">+ ADD</button>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    updateCartBar();
+  }
+
+  function updateQty(id, delta){
+    const current = cart[id] || 0;
+    const next = current + delta;
+    if(next <= 0) delete cart[id];
+    else cart[id] = next;
+    renderMenu();
+    updateCartBar();
+  }
+
+  function updateCartBar(){
+    const bar = document.getElementById('cartBar');
+    const aiBtn = document.getElementById('openAiBtn');
+    const entries = Object.entries(cart);
+    const count = entries.reduce((s, [,q]) => s + q, 0);
+    if(count === 0){
+      bar.style.display = 'none';
+      if(aiBtn) aiBtn.classList.remove('has-cart');
+      return;
+    }
+    const total = entries.reduce((s, [id, q]) => {
+      const item = store.menuItems.find(x => x.id === parseInt(id,10));
+      return s + (item ? item.price * q : 0);
+    }, 0);
+    bar.style.display = 'flex';
+    if(aiBtn) aiBtn.classList.add('has-cart');
+    document.getElementById('cartItemCount').textContent = `${count} item${count > 1 ? 's' : ''} in cart`;
+    document.getElementById('cartTotalSum').textContent = money(total);
+  }
+
+  function openCartModal(){
+    const entries = Object.entries(cart);
+    if(entries.length === 0){ showToast('Your cart is empty! Add dishes to proceed.'); return; }
+
+    const items = entries.map(([id, q]) => {
+      const item = (store.menuItems || []).find(x => String(x.id) === String(id)) || { id, name: 'Item ' + id, price: 0, originalPrice: 0, veg: true, emoji: '🍽️' };
+      const origPrice = item.originalPrice || (item.price + 40);
+      return { item, qty: q, lineTotal: item.price * q, lineOrig: origPrice * q };
+    });
+
+    const origSubtotal = items.reduce((s, i) => s + i.lineOrig, 0);
+    const discountedSubtotal = items.reduce((s, i) => s + i.lineTotal, 0);
+    const savings = origSubtotal - discountedSubtotal;
+    const tax = Math.round(discountedSubtotal * 0.05);
+    const grandTotal = discountedSubtotal + tax;
+
+    const modal = document.getElementById('modalContainer');
+    modal.style.display = 'grid';
+    modal.className = 'modal-overlay';
+
+    modal.innerHTML = `
+      <div class="modal-card">
+        <div class="modal-inner">
+          <div class="modal-header">
+            <div>
+              <h3>Checkout · Table ${String(currentTable).padStart(2,'0')}</h3>
+              <span style="font-size:12px;color:var(--muted)">${activeRestaurant.name}</span>
+            </div>
+            <button class="modal-close" onclick="window.TapCustomer.closeModal()">✕</button>
+          </div>
+
+          <div class="cart-items-list">
+            ${items.map(i => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f4ef;gap:8px">
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(i.item.name)}</div>
+                  <div style="font-size:11.5px;color:var(--muted)">${money(i.item.price)} each ${i.item.originalPrice ? `<del>${money(i.item.originalPrice)}</del>` : ''}</div>
+                </div>
+                <div class="qty-stepper" style="margin-right:8px;flex-shrink:0">
+                  <button type="button" onclick="window.TapCustomer.updateQtyAndRefreshCart(${i.item.id}, -1)">−</button>
+                  <span>${i.qty}</span>
+                  <button type="button" onclick="window.TapCustomer.updateQtyAndRefreshCart(${i.item.id}, 1)">+</button>
+                </div>
+                <strong style="min-width:60px;text-align:right;flex-shrink:0">${money(i.lineTotal)}</strong>
+              </div>
+            `).join('')}
+          </div>
+
+          <div style="margin-top:12px">
+            <label style="font-size:12px;font-weight:750;color:var(--ink);display:block">
+              Chef Instructions (optional)
+              <input type="text" id="orderSpecialNote" class="search-input" style="padding:9px 12px;margin-top:4px" placeholder="e.g. Less spicy, no onions, extra napkins">
+            </label>
+          </div>
+
+          <div class="bill-summary">
+            <div class="bill-row"><span>Actual MRP Value</span><del>${money(origSubtotal)}</del></div>
+            <div class="bill-row savings">
+              <span>🎉 Special Dine-in Discount</span>
+              <span>− ${money(savings)}</span>
+            </div>
+            <div class="bill-row" style="margin-top:8px"><span>Discounted Subtotal</span><span>${money(discountedSubtotal)}</span></div>
+            <div class="bill-row"><span>Restaurant GST (5%)</span><span>${money(tax)}</span></div>
+            <div class="bill-row total"><span>To Pay</span><span>${money(grandTotal)}</span></div>
+          </div>
+
+          <div style="display:grid;gap:10px;margin-top:14px">
+            <button class="cart-checkout-btn" style="width:100%;justify-content:center;background:#0c2340;color:#fff;padding:14px;border-radius:14px;font-size:14px"
+              onclick="window.TapCustomer.openRazorpaySheet(${grandTotal}, ${discountedSubtotal}, ${tax}, ${savings})">
+              <span>Pay ${money(grandTotal)} with Razorpay (UPI, GPay, Paytm, Cards)</span> ➔
+            </button>
+            <button style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-weight:800;font-size:13.5px;background:#fff;color:var(--ink)"
+              onclick="window.TapCustomer.confirmCashOrder(${grandTotal}, ${discountedSubtotal}, ${tax}, ${savings})">
+              💵 Pay Cash at Table / Counter (${money(grandTotal)})
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function updateQtyAndRefreshCart(id, delta){
+    updateQty(id, delta);
+    if(Object.keys(cart).length === 0) closeModal();
+    else openCartModal();
+  }
+
+  function openRazorpaySheet(grandTotal, subtotal, tax, savings){
+    const note = document.getElementById('orderSpecialNote')?.value?.trim() || '';
+    const modal = document.getElementById('modalContainer');
+
+    modal.innerHTML = `
+      <div class="modal-card" style="padding:0;overflow:hidden">
+        <div class="rzp-checkout-box">
+          <div class="rzp-top">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">🛡️</span>
+              <div>
+                <div style="font-size:10px;color:#38bdf8;font-weight:900;letter-spacing:1px">RAZORPAY STANDARD CHECKOUT</div>
+                <h4 style="margin:2px 0 0;font-size:15px;font-weight:900">${escapeHtml(activeRestaurant.name)}</h4>
+              </div>
+            </div>
+            <button class="modal-close" style="background:rgba(255,255,255,0.15);color:#fff" onclick="window.TapCustomer.closeModal()">✕</button>
+          </div>
+
+          <div class="rzp-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.06);padding:12px 14px;border-radius:12px;margin-bottom:14px">
+              <span style="font-size:12.5px;color:#cbd5e1">Amount Payable (Table ${currentTable})</span>
+              <strong style="font-size:21px;color:#38bdf8">${money(grandTotal)}</strong>
+            </div>
+
+            <div style="font-size:11px;color:#94a3b8;font-weight:800;letter-spacing:0.8px;margin-bottom:10px;text-transform:uppercase">Fast UPI Apps</div>
+
+            <button class="rzp-method-btn" onclick="window.TapCustomer.processRazorpaySuccess('Google Pay (GPay)', ${grandTotal}, ${subtotal}, ${tax}, '${escapeHtml(note)}')">
+              <div style="display:flex;align-items:center;gap:12px">
+                <span style="background:#fff;color:#4285f4;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:12px;flex-shrink:0">GPay</span>
+                <div style="text-align:left">
+                  <strong style="font-size:13.5px;display:block">Google Pay</strong>
+                  <span style="font-size:11px;color:#94a3b8">Instant 1-Click UPI Payment</span>
+                </div>
+              </div>
+              <span style="color:#38bdf8;font-weight:800">Pay →</span>
+            </button>
+
+            <button class="rzp-method-btn" onclick="window.TapCustomer.processRazorpaySuccess('Paytm UPI', ${grandTotal}, ${subtotal}, ${tax}, '${escapeHtml(note)}')">
+              <div style="display:flex;align-items:center;gap:12px">
+                <span style="background:#002e6e;color:#00b9f5;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:10px;flex-shrink:0">Paytm</span>
+                <div style="text-align:left">
+                  <strong style="font-size:13.5px;display:block">Paytm UPI / Wallet</strong>
+                  <span style="font-size:11px;color:#94a3b8">Pay with Paytm UPI handle</span>
+                </div>
+              </div>
+              <span style="color:#38bdf8;font-weight:800">Pay →</span>
+            </button>
+
+            <button class="rzp-method-btn" onclick="window.TapCustomer.processRazorpaySuccess('PhonePe / Any UPI ID', ${grandTotal}, ${subtotal}, ${tax}, '${escapeHtml(note)}')">
+              <div style="display:flex;align-items:center;gap:12px">
+                <span style="background:#5f259f;color:#fff;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:11px;flex-shrink:0">UPI</span>
+                <div style="text-align:left">
+                  <strong style="font-size:13.5px;display:block">Any UPI ID or Scan QR</strong>
+                  <span style="font-size:11px;color:#94a3b8">PhonePe, BHIM, Cred, Cards</span>
+                </div>
+              </div>
+              <span style="color:#38bdf8;font-weight:800">Pay →</span>
+            </button>
+
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1);font-size:11px;color:#94a3b8">
+              🔒 Verified Razorpay Merchant: ${escapeHtml(activeRestaurant.name)}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function processRazorpaySuccess(methodName, grandTotal, subtotal, tax, note){
+    const modal = document.getElementById('modalContainer');
+    modal.innerHTML = `
+      <div class="modal-card">
+        <div class="modal-inner" style="text-align:center;padding:40px 20px">
+          <div style="width:50px;height:50px;border:4px solid #e2e8f0;border-top-color:#0284c7;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px"></div>
+          <h3 style="margin:0 0 6px;font-size:18px">Authorizing with ${escapeHtml(methodName)}...</h3>
+          <p style="margin:0;color:var(--muted);font-size:13px">Transmitting payment verification to restaurant desk...</p>
+          <div style="font-size:22px;font-weight:900;color:var(--brand-primary);margin-top:12px">${money(grandTotal)}</div>
+        </div>
+      </div>
+    `;
+    setTimeout(() => {
+      try {
+        const razorpayPaymentId = 'pay_RZP' + Math.random().toString(36).substr(2, 9).toUpperCase();
+        finalizeOrder(methodName, 'Paid', razorpayPaymentId, grandTotal, subtotal, tax, note);
+      } catch(err) {
+        console.error("Payment finalize error:", err);
+        closeModal();
+        showToast("⚠️ Could not finalize online order: " + (err.message || err));
+      }
+    }, 1200);
+  }
+
+  function confirmCashOrder(grandTotal, subtotal, tax, savings){
+    try {
+      const note = document.getElementById('orderSpecialNote')?.value?.trim() || '';
+      finalizeOrder('Cash at Table', 'Pending', null, grandTotal, subtotal, tax, note);
+    } catch(err) {
+      console.error("Cash order error:", err);
+      closeModal();
+      showToast("⚠️ Could not place cash order: " + (err.message || err));
+    }
+  }
+
+  function finalizeOrder(method, paymentStatus, razorpayPaymentId, grandTotal, subtotal, tax, note){
+    store = loadStore();
+    const orderId = 'ORD-' + (store.orderCounter || 1050);
+    store.orderCounter = (store.orderCounter || 1050) + 1;
+    const orderItems = Object.entries(cart).map(([id, q]) => {
+      const item = (store.menuItems || []).find(x => String(x.id) === String(id)) || { id, name: 'Item ' + id, price: 0, originalPrice: 0, veg: true };
+      return { id: item.id, name: item.name, qty: q, price: item.price, originalPrice: item.originalPrice || item.price, veg: item.veg };
+    });
+    const timeStr = new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+    const newOrder = { id: orderId, restId: activeRestaurant.id, restaurantName: activeRestaurant.name, table: currentTable, customerName: 'Guest (Table ' + currentTable + ')', items: orderItems, subtotal, tax, total: grandTotal, status: 'Accepted', payment: paymentStatus, method, razorpayPaymentId: razorpayPaymentId || null, time: timeStr, note };
+    const txId = 'TXN-' + (store.txCounter || 8850);
+    store.txCounter = (store.txCounter || 8850) + 1;
+    const newTxn = { id: txId, restId: activeRestaurant.id, order: orderId, table: currentTable, amount: grandTotal, method, status: paymentStatus, razorpayId: razorpayPaymentId || 'CASH-' + txId, time: 'Just now' };
+    store.orders = store.orders || [];
+    store.orders.unshift(newOrder);
+    store.transactions = store.transactions || [];
+    store.transactions.unshift(newTxn);
+    saveStore(store);
+    broadcast('NEW_ORDER', { order: newOrder, transaction: newTxn });
+
+    if(window.TapSupabase && window.TapSupabase.isConfigured()){
+      window.TapSupabase.createOrder({ id: newOrder.id, restaurant_id: newOrder.restId, table_number: newOrder.table, customer_name: newOrder.customerName, items: newOrder.items, subtotal: newOrder.subtotal, tax: newOrder.tax, total: newOrder.total, status: newOrder.status, payment_status: newOrder.payment, payment_method: newOrder.method, razorpay_payment_id: newOrder.razorpayPaymentId || null, note: newOrder.note || '' }).catch(() => {});
+      if(paymentStatus === 'Paid' && razorpayPaymentId){
+        window.TapSupabase.recordPayment({ order_id: newOrder.id, restaurant_id: newOrder.restId, amount: grandTotal, method, razorpay_id: razorpayPaymentId, status: 'Paid' }).catch(() => {});
+      }
+      window.TapSupabase.subscribeToTableOrder(newOrder.id, (updatedOrder) => {
+        if(activeCustomerOrder && activeCustomerOrder.id === updatedOrder.id){
+          activeCustomerOrder.status = updatedOrder.status;
+          if(updatedOrder.payment_status) activeCustomerOrder.payment = updatedOrder.payment_status;
+          const statusMsg = (updatedOrder.status === 'Prepared' || updatedOrder.status === 'Ready') ? '🎉 Your food is ready at the table!' : `🔔 Order Status: ${updatedOrder.status}`;
+          showToast(statusMsg);
+          updateActiveOrderBanner();
+          if(document.getElementById('billModalRoot')) openBillModal();
+        }
+      });
+    }
+
+    // Kitchen simulation
+    setTimeout(() => {
+      store = loadStore();
+      const ord = (store.orders || []).find(o => o.id === newOrder.id);
+      if(ord && ord.status === 'Accepted'){
+        ord.status = 'Cooking';
+        saveStore(store);
+        broadcast('ORDER_STATUS_CHANGED', { orderId: ord.id, status: 'Cooking', table: currentTable });
+        if(window.TapSupabase && window.TapSupabase.isConfigured()) window.TapSupabase.updateOrderStatus(ord.id, 'Cooking').catch(() => {});
+      }
+    }, 8000);
+    setTimeout(() => {
+      store = loadStore();
+      const ord = (store.orders || []).find(o => o.id === newOrder.id);
+      if(ord && ord.status === 'Cooking'){
+        ord.status = 'Prepared';
+        saveStore(store);
+        if(activeCustomerOrder && activeCustomerOrder.id === ord.id){ activeCustomerOrder.status = 'Prepared'; updateActiveOrderBanner(); if(document.getElementById('billModalRoot')) openBillModal(); }
+        broadcast('ORDER_STATUS_CHANGED', { orderId: ord.id, status: 'Prepared', table: currentTable });
+        if(window.TapSupabase && window.TapSupabase.isConfigured()) window.TapSupabase.updateOrderStatus(ord.id, 'Prepared').catch(() => {});
+      }
+    }, 25000);
+
+    activeCustomerOrder = newOrder;
+    cart = {};
+    renderMenu();
+    updateActiveOrderBanner();
+    openBillModal();
+
+    const payMsg = paymentStatus === 'Paid' ? `✓ Order ${orderId} Placed & Payment Received!` : `✓ Order ${orderId} Placed! Pay ${money(grandTotal)} cash at table.`;
+    showToast(payMsg);
+  }
+
+  function openBillModal(){
+    if(!activeCustomerOrder){ showToast('No active bill to display.'); return; }
+    store = loadStore();
+    const o = (store.orders || []).find(x => x.id === activeCustomerOrder.id) || activeCustomerOrder;
+    const isPrepared = (o.status === 'Prepared' || o.status === 'Ready');
+    const displayStatus = isPrepared ? 'Order Prepared ✓' : o.status;
+    const paymentDisplay = o.payment === 'Paid' ? '✓ Paid via ' + o.method + (isPrepared ? ' · Prepared' : '') : '⌛ Cash Payment Pending' + (isPrepared ? ' (Prepared)' : '');
+
+    const modal = document.getElementById('modalContainer');
+    modal.style.display = 'grid';
+    modal.className = 'modal-overlay';
+
+    modal.innerHTML = `
+      <div class="modal-card" id="billModalRoot">
+        <div class="modal-inner">
+          <div class="modal-header">
+            <div>
+              <h3>Official Dining Bill</h3>
+              <span style="font-size:12px;color:var(--muted)">${escapeHtml(activeRestaurant.name)}</span>
+            </div>
+            <button class="modal-close" onclick="window.TapCustomer.closeModal()">✕</button>
+          </div>
+
+          <div style="background:#f8fafc;border:1px dashed #cbd5e1;padding:12px;border-radius:12px;margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px">
+              <span>Bill ID: <strong>${o.id}</strong></span>
+              <span>Table: <strong>Table ${String(o.table).padStart(2,'0')}</strong></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
+              <span>Time: ${o.time}</span>
+              <span style="color:#16a34a;font-weight:800">Status: ${displayStatus}</span>
+            </div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin:10px 0">
+            <thead>
+              <tr style="border-bottom:1px solid #e2e8f0;color:var(--muted);font-size:11px;text-align:left">
+                <th style="padding:6px 0">Item</th>
+                <th style="padding:6px;text-align:center">Qty</th>
+                <th style="padding:6px 0;text-align:right">Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${o.items.map(i => `
+                <tr style="border-bottom:1px solid #f1f5f9">
+                  <td style="padding:8px 0"><div style="font-weight:750">${escapeHtml(i.name)}</div></td>
+                  <td style="padding:8px;text-align:center">${i.qty}</td>
+                  <td style="padding:8px 0;text-align:right"><strong>${money(i.qty * i.price)}</strong></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div class="bill-summary">
+            <div class="bill-row"><span>Items Total</span><span>${money(o.subtotal || o.total)}</span></div>
+            <div class="bill-row"><span>GST (5%)</span><span>${money(o.tax || 0)}</span></div>
+            <div class="bill-row total"><span>Grand Total</span><span>${money(o.total)}</span></div>
+          </div>
+
+          <div style="background:${o.payment === 'Paid' ? '#ecfdf5' : '#fffbeb'};border:1px solid ${o.payment === 'Paid' ? '#a7f3d0' : '#fde68a'};border-radius:12px;padding:12px;margin:12px 0">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+              <span style="font-weight:800;font-size:12.5px;color:${o.payment === 'Paid' ? '#065f46' : '#92400e'}">${paymentDisplay}</span>
+              ${o.razorpayPaymentId ? `<code style="font-size:11px;background:#d1fae5;color:#065f46;padding:2px 6px;border-radius:4px">${o.razorpayPaymentId}</code>` : ''}
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px">
+            <button class="cart-checkout-btn" style="flex:1;justify-content:center;background:var(--brand-primary);color:#fff;padding:12px;border-radius:12px" onclick="window.print()">🖨️ Print Bill</button>
+            <button style="padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;font-weight:800;background:#fff;color:var(--ink)" onclick="window.TapCustomer.closeModal()">Close</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function openAiChat(){
+    const modal = document.getElementById('modalContainer');
+    modal.style.display = 'grid';
+    modal.className = 'modal-overlay';
+
+    modal.innerHTML = `
+      <div class="modal-card" style="display:flex;flex-direction:column;max-height:92vh">
+        <div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;border-radius:22px 22px 0 0">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:22px">✨</span>
+            <div>
+              <strong style="font-size:15px">TapAI Foodie Concierge</strong>
+              <div style="font-size:11px;opacity:0.9">${activeRestaurant.name}</div>
+            </div>
+          </div>
+          <button class="modal-close" style="color:#fff;background:rgba(255,255,255,0.2)" onclick="window.TapCustomer.closeModal()">✕</button>
+        </div>
+
+        <div style="flex:1;padding:16px;overflow-y:auto;background:#f9fafb;display:flex;flex-direction:column;gap:10px;min-height:200px" id="aiChatBody">
+          <div style="background:#fff;border:1px solid #e5e7eb;padding:10px 14px;border-radius:12px;font-size:13px;max-width:85%">
+            Hello! Looking for recommendations or pairing suggestions for Table ${currentTable}? Ask me anything!
+          </div>
+        </div>
+
+        <form style="padding:12px;background:#fff;border-top:1px solid #e5e7eb;display:flex;gap:8px" onsubmit="window.TapCustomer.handleAiSubmit(event)">
+          <input type="text" id="aiChatInp" class="search-input" style="padding:9px 12px;flex:1" placeholder="e.g. Best pizza or spicy starter...">
+          <button type="submit" class="cart-checkout-btn" style="background:#4f46e5;color:#fff;padding:9px 14px;flex-shrink:0">Send</button>
+        </form>
+      </div>
+    `;
+  }
+
+  function handleAiSubmit(e){
+    e.preventDefault();
+    const inp = document.getElementById('aiChatInp');
+    const msg = inp.value.trim();
+    if(!msg) return;
+    const body = document.getElementById('aiChatBody');
+    body.innerHTML += `<div style="background:#4f46e5;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;max-width:85%;align-self:flex-end">${escapeHtml(msg)}</div>`;
+    inp.value = '';
+    body.scrollTop = body.scrollHeight;
+    setTimeout(() => {
+      const q = msg.toLowerCase();
+      let reply = `I recommend trying our <strong>Wood-fired Margherita Pizza</strong> (discounted at ₹299) paired with an ice-cold <strong>Fresh Mint Virgin Mojito</strong>!`;
+      if(q.includes('starter') || q.includes('spicy')) reply = `Our <strong>Smoky Tandoori Paneer Tikka</strong> (₹260) and <strong>Loaded Peri-Peri Fries</strong> (₹189) are hot favorites right now!`;
+      if(q.includes('dessert')) reply = `Do not miss the <strong>Sizzling Chocolate Brownie Sundae</strong> (₹210) served hot with vanilla gelato!`;
+      body.innerHTML += `<div style="background:#fff;border:1px solid #e5e7eb;padding:10px 14px;border-radius:12px;font-size:13px;max-width:85%">${reply}</div>`;
+      body.scrollTop = body.scrollHeight;
+    }, 500);
+  }
+
+  function closeModal(){
+    const modal = document.getElementById('modalContainer');
+    modal.style.display = 'none';
+    modal.innerHTML = '';
+  }
+
+  function showToast(msg){
+    const root = document.getElementById('toastRoot');
+    root.innerHTML = `<div class="toast-msg">${escapeHtml(msg)}</div>`;
+    setTimeout(() => { root.innerHTML = ''; }, 3200);
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  window.openCartModal = openCartModal;
+  window.openBillModal = openBillModal;
+  window.closeModal = closeModal;
+
+  window.TapCustomer = {
+    updateQty, openCartModal, openBillModal, closeModal,
+    updateQtyAndRefreshCart, openRazorpaySheet, processRazorpaySuccess,
+    confirmCashOrder, openAiChat, handleAiSubmit,
+    openSupabaseConfig: () => { if(window.TapSupabase) window.TapSupabase.showConfigModal(); }
+  };
+
+  window.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TapTable — Restaurant Owner &amp; Staff Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<style>
+:root{
+  --ink:#18251f;
+  --muted:#6c786f;
+  --paper:#f7f8f5;
+  --card:#ffffff;
+  --line:#e4e8e0;
+  --green:#1b6346;
+  --green-hover:#134c35;
+  --green2:#e2f4ea;
+  --green-dark:#0e3b29;
+  --orange:#f59e0b;
+  --orange-light:#fef3c7;
+  --red:#dc2626;
+  --red-light:#fee2e2;
+  --blue:#2563eb;
+  --blue-light:#eff6ff;
+  --purple:#7c3aed;
+  --purple-light:#f5f3ff;
+  --shadow:0 8px 28px rgba(23,39,27,0.06);
+  --topbar-h:64px;
+  --bottomnav-h:64px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;outline:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9acbb0;outline-offset:2px}
+
+.app{min-height:100vh}
+
+/* ═══════════════════════════════════════
+   TOPBAR
+════════════════════════════════════════*/
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:0 clamp(12px,4vw,32px);
+  height:var(--topbar-h);
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:30;
+  box-shadow:0 2px 10px rgba(0,0,0,0.03);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.brand-logo-img{
+  width:38px;
+  height:38px;
+  flex-shrink:0;
+  border-radius:10px;
+  object-fit:cover;
+  border:1.5px solid var(--line);
+  box-shadow:0 2px 8px rgba(0,0,0,0.08);
+}
+.brand-title{
+  font-size:16px;
+  font-weight:900;
+  letter-spacing:-0.4px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.brand-sub{
+  font-size:11px;
+  color:var(--muted);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.top-actions{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-shrink:0;
+}
+.live-pill{
+  font-size:11.5px;
+  padding:5px 10px;
+  border-radius:99px;
+  background:#e5f5ec;
+  color:#15803d;
+  font-weight:750;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  border:1px solid #bbf0d2;
+}
+.live-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#16a34a;
+  box-shadow:0 0 0 3px rgba(22,163,74,0.25);
+  animation:pulse 2s infinite;
+  flex-shrink:0;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(22,163,74,0.5)}
+  70%{box-shadow:0 0 0 6px rgba(22,163,74,0)}
+  100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}
+}
+.sound-toggle-btn{
+  background:#f1f4ee;
+  border-radius:10px;
+  padding:7px 10px;
+  font-size:12px;
+  font-weight:750;
+  color:var(--ink);
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.btn{
+  border:0;
+  border-radius:10px;
+  padding:9px 14px;
+  font-weight:750;
+  background:var(--green);
+  color:#fff;
+  transition:all 0.15s;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:13px;
+  text-decoration:none;
+}
+.btn:hover{background:var(--green-hover);transform:translateY(-1px)}
+.btn.secondary{background:#eef3ed;color:var(--ink)}
+.btn.secondary:hover{background:#e2e8e0}
+.btn.ghost{background:transparent;color:var(--green);border:1px solid #c9dacf}
+.btn.purple{background:#7c3aed;color:#fff}
+.btn.purple:hover{background:#6d28d9}
+
+.role-badge{
+  background:#f4f6f2;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:5px 10px;
+  font-size:12px;
+  font-weight:750;
+  color:var(--ink);
+}
+
+/* Hamburger */
+.hamburger-btn{
+  display:none;
+  background:#f1f4ee;
+  border-radius:10px;
+  padding:8px 10px;
+  font-size:18px;
+  line-height:1;
+  color:var(--ink);
+  flex-shrink:0;
+}
+
+/* ═══════════════════════════════════════
+   LAYOUT
+════════════════════════════════════════*/
+.layout{
+  display:grid;
+  grid-template-columns:250px minmax(0,1fr);
+  max-width:1600px;
+  margin:auto;
+  min-height:calc(100vh - var(--topbar-h));
+}
+
+/* ═══════════════════════════════════════
+   SIDEBAR
+════════════════════════════════════════*/
+.sidebar{
+  padding:20px 12px;
+  border-right:1px solid var(--line);
+  background:#fbfcf9;
+  position:sticky;
+  top:var(--topbar-h);
+  height:calc(100vh - var(--topbar-h));
+  overflow-y:auto;
+}
+.side-label{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:1.3px;
+  font-weight:800;
+  color:#9aa39a;
+  padding:0 12px;
+  margin:12px 0 6px;
+}
+.nav{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border:0;
+  background:transparent;
+  color:#556259;
+  text-align:left;
+  padding:11px 14px;
+  border-radius:10px;
+  font-weight:700;
+  margin:2px 0;
+  font-size:13.5px;
+  transition:all 0.12s;
+}
+.nav-left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.nav .ico{font-size:16px}
+.nav.active,.nav:hover{
+  background:#eef4ee;
+  color:var(--green);
+}
+.nav-badge{
+  font-size:11px;
+  padding:2px 7px;
+  border-radius:99px;
+  background:#e6ebe6;
+  color:var(--ink);
+  font-weight:800;
+}
+.sidebar-nfc-box{
+  margin-top:24px;
+  padding:12px;
+  background:#f0fdf4;
+  border:1px solid #bbf7d0;
+  border-radius:12px;
+}
+
+/* ═══════════════════════════════════════
+   MOBILE SIDEBAR DRAWER
+════════════════════════════════════════*/
+.sidebar-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+  z-index:49;
+}
+.sidebar-overlay.open{display:block}
+
+/* ═══════════════════════════════════════
+   BOTTOM NAV (Mobile)
+════════════════════════════════════════*/
+.bottom-nav{
+  display:none;
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  height:var(--bottomnav-h);
+  background:#fff;
+  border-top:1px solid var(--line);
+  z-index:35;
+  align-items:stretch;
+  box-shadow:0 -4px 16px rgba(0,0,0,0.06);
+}
+.bnav-item{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  background:transparent;
+  border:0;
+  color:#7c8b82;
+  font-size:10px;
+  font-weight:700;
+  padding:4px 2px;
+  transition:color 0.12s;
+  position:relative;
+}
+.bnav-item .ico{font-size:19px;line-height:1}
+.bnav-item.active{color:var(--green)}
+.bnav-item .bnav-badge{
+  position:absolute;
+  top:4px;
+  right:calc(50% - 18px);
+  background:var(--red);
+  color:#fff;
+  font-size:9px;
+  font-weight:900;
+  min-width:16px;
+  height:16px;
+  border-radius:99px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0 4px;
+}
+
+/* ═══════════════════════════════════════
+   MAIN CONTENT
+════════════════════════════════════════*/
+.main{
+  padding:24px clamp(14px,3vw,32px);
+  background:#fbfcf9;
+  min-height:calc(100vh - var(--topbar-h));
+}
+.page-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:20px;
+  flex-wrap:wrap;
+}
+.eyebrow{
+  font-size:11.5px;
+  font-weight:800;
+  color:var(--green);
+  text-transform:uppercase;
+  letter-spacing:0.8px;
+  margin-bottom:3px;
+}
+.page-head h1{
+  font-size:clamp(18px,4vw,24px);
+  letter-spacing:-0.6px;
+  margin:0;
+  font-weight:900;
+}
+.page-head .sub{
+  color:var(--muted);
+  font-size:13px;
+  margin:4px 0 0;
+}
+
+/* ═══════════════════════════════════════
+   STATS GRID
+════════════════════════════════════════*/
+.grid.stats{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:20px;
+}
+.stat{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px 16px;
+  box-shadow:0 3px 12px rgba(0,0,0,0.02);
+}
+.stat-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:11.5px;
+  font-weight:750;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+}
+.stat-value{
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:-0.5px;
+  margin:6px 0 2px;
+}
+.stat-foot{
+  font-size:11.5px;
+  color:#15803d;
+  font-weight:600;
+}
+
+/* ═══════════════════════════════════════
+   PANELS
+════════════════════════════════════════*/
+.panel{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:18px;
+  box-shadow:0 4px 16px rgba(0,0,0,0.02);
+  margin-bottom:20px;
+}
+.panel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+}
+.panel h2{
+  font-size:15px;
+  margin:0;
+  letter-spacing:-0.3px;
+  font-weight:850;
+}
+
+/* ═══════════════════════════════════════
+   ORDER ROWS
+════════════════════════════════════════*/
+.order-list{display:grid;gap:10px}
+.order-row{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:8px;
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:#fff;
+  transition:all 0.15s;
+}
+.order-row:hover{
+  border-color:#b4d6bf;
+  box-shadow:0 4px 14px rgba(0,0,0,0.03);
+}
+.order-id{
+  font-weight:900;
+  font-size:14.5px;
+  letter-spacing:-0.3px;
+}
+.muted{color:var(--muted);font-size:12.5px}
+.row-right{text-align:right}
+.amount{font-weight:900;font-size:14.5px}
+.status{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px 9px;
+  border-radius:99px;
+  font-size:11px;
+  font-weight:800;
+  background:#fff3dc;
+  color:#97620e;
+}
+.status.green{background:#dcfce7;color:#166534}
+.status.red{background:#fee2e2;color:#991b1b}
+.status.blue{background:#dbeafe;color:#1e40af}
+.status.purple{background:#f3e8ff;color:#6b21a8}
+
+.order-row-bottom{
+  grid-column:1/-1;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  border-top:1px solid #f2f5f1;
+  padding-top:8px;
+  margin-top:2px;
+}
+.mini-btn{
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:6px 11px;
+  background:#fff;
+  font-size:12px;
+  font-weight:800;
+  color:var(--ink);
+  transition:all 0.12s;
+}
+.mini-btn:hover{
+  border-color:#a7c6b1;
+  background:#f8faf6;
+}
+.mini-btn.primary{
+  background:var(--green);
+  color:#fff;
+  border-color:var(--green);
+}
+.mini-btn.bill{
+  background:#eff6ff;
+  color:#1e40af;
+  border-color:#bfdbfe;
+}
+.mini-btn.bill:hover{background:#dbeafe}
+
+/* ═══════════════════════════════════════
+   CUSTOMER NOTE
+════════════════════════════════════════*/
+.cust-note-box{
+  background:#fffbeb;
+  border-left:3px solid #f59e0b;
+  padding:6px 10px;
+  border-radius:0 8px 8px 0;
+  font-size:12px;
+  font-weight:750;
+  color:#b45309;
+  margin-top:4px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+
+/* ═══════════════════════════════════════
+   TABLES FLOOR PLAN
+════════════════════════════════════════*/
+.table-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:12px;
+}
+.table-card{
+  padding:14px;
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  background:#fff;
+  transition:all 0.15s;
+}
+.table-card:hover{
+  transform:translateY(-1px);
+  border-color:#b4d6bf;
+}
+.table-card.occupied{
+  border-color:#86efac;
+  background:#f0fdf4;
+}
+.table-no{font-size:14px;font-weight:850}
+.table-amt{font-size:16px;font-weight:900;margin:6px 0 2px}
+
+/* ═══════════════════════════════════════
+   MENU ITEMS
+════════════════════════════════════════*/
+.food-list{display:grid;gap:10px}
+.food-row{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  gap:12px;
+  align-items:center;
+  padding:12px 14px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+.food-emoji{
+  width:48px;
+  height:48px;
+  border-radius:10px;
+  background:#f2f5f1;
+  display:grid;
+  place-items:center;
+  font-size:22px;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.switch{
+  width:40px;
+  height:22px;
+  border-radius:99px;
+  background:#d5dbd3;
+  position:relative;
+  transition:background 0.2s;
+  flex-shrink:0;
+  padding:0;
+}
+.switch::after{
+  content:'';
+  width:18px;
+  height:18px;
+  background:#fff;
+  border-radius:50%;
+  position:absolute;
+  left:2px;
+  top:2px;
+  transition:transform 0.2s;
+  box-shadow:0 1px 3px rgba(0,0,0,0.2);
+}
+.switch.on{background:var(--green)}
+.switch.on::after{transform:translateX(18px)}
+
+/* ═══════════════════════════════════════
+   PRICE BADGES
+════════════════════════════════════════*/
+.price-tag{
+  font-weight:900;
+  font-size:14.5px;
+  color:var(--green);
+}
+.price-orig{
+  text-decoration:line-through;
+  color:var(--muted);
+  font-size:12px;
+  margin-left:6px;
+}
+.discount-badge{
+  background:#dcfce7;
+  color:#15803d;
+  font-size:11px;
+  font-weight:800;
+  padding:2px 6px;
+  border-radius:6px;
+  margin-left:6px;
+}
+
+/* ═══════════════════════════════════════
+   MODALS
+════════════════════════════════════════*/
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.65);
+  backdrop-filter:blur(4px);
+  z-index:999;
+  display:none;
+  place-items:center;
+  padding:16px;
+}
+.modal-card{
+  background:#fff;
+  border-radius:18px;
+  width:100%;
+  max-width:560px;
+  max-height:92vh;
+  overflow-y:auto;
+  box-shadow:0 24px 60px rgba(0,0,0,0.2);
+  padding:20px;
+}
+.modal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:16px;
+}
+.modal-header h3{
+  margin:0;
+  font-size:18px;
+  font-weight:900;
+}
+.modal-close{
+  background:#f1f4ee;
+  border:0;
+  color:var(--ink);
+  width:32px;
+  height:32px;
+  border-radius:8px;
+  font-size:16px;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+
+/* ═══════════════════════════════════════
+   PRINT
+════════════════════════════════════════*/
+@media print{
+  body *{visibility:hidden}
+  #printableBillArea, #printableBillArea *{visibility:visible}
+  #printableBillArea{
+    position:absolute;
+    left:0;top:0;width:100%;margin:0;padding:20px;
+  }
+}
+
+/* ═══════════════════════════════════════
+   LOCK SCREEN
+════════════════════════════════════════*/
+#lockScreen{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(135deg,#0d251a,#081710);
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  color:#fff;
+}
+.lock-card{
+  background:#fff;
+  color:var(--ink);
+  border-radius:24px;
+  padding:32px 28px;
+  width:100%;
+  max-width:400px;
+  text-align:center;
+  box-shadow:0 30px 60px rgba(0,0,0,0.5);
+}
+.pin-inp{
+  letter-spacing:14px;
+  font-size:22px;
+  text-align:center;
+  font-family:monospace;
+  margin:16px 0;
+  background:#f7f9f6;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  width:100%;
+}
+
+/* ═══════════════════════════════════════
+   TOAST
+════════════════════════════════════════*/
+#toastRoot{
+  position:fixed;
+  bottom:80px;
+  right:16px;
+  z-index:99999;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  max-width:calc(100vw - 32px);
+}
+.toast{
+  background:#18251f;
+  color:#fff;
+  padding:12px 16px;
+  border-radius:12px;
+  font-size:13px;
+  font-weight:750;
+  box-shadow:0 8px 24px rgba(0,0,0,0.25);
+  word-break:break-word;
+}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE — TABLET (< 900px)
+════════════════════════════════════════*/
+@media(max-width:900px){
+  .grid.stats{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE — MOBILE (< 640px)
+════════════════════════════════════════*/
+@media(max-width:640px){
+  /* Show hamburger, hide some topbar items */
+  .hamburger-btn{display:flex}
+  .live-pill .live-pill-text{display:none}
+  .sound-toggle-btn .sound-text{display:none}
+  .role-badge{display:none}
+
+  /* Sidebar becomes a fixed drawer */
+  .layout{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .sidebar{
+    position:fixed;
+    top:0;
+    left:0;
+    bottom:0;
+    width:280px;
+    height:100%;
+    z-index:50;
+    transform:translateX(-100%);
+    transition:transform 0.25s cubic-bezier(0.4,0,0.2,1);
+    border-right:1px solid var(--line);
+    box-shadow:4px 0 24px rgba(0,0,0,0.12);
+    padding-top:calc(var(--topbar-h) + 12px);
+    overflow-y:auto;
+  }
+  .sidebar.open{transform:translateX(0)}
+
+  /* Show bottom nav */
+  .bottom-nav{display:flex}
+
+  /* Pad main for bottom nav */
+  .main{
+    padding:16px 14px calc(var(--bottomnav-h) + 16px);
+  }
+
+  /* Toast above bottom nav */
+  #toastRoot{bottom:calc(var(--bottomnav-h) + 12px)}
+
+  /* Stats 2 col still, but smaller */
+  .grid.stats{gap:10px}
+  .stat-value{font-size:19px}
+
+  /* Order row stack on small screens */
+  .order-row-bottom{gap:6px}
+  .order-row-bottom > div{flex-wrap:wrap;gap:6px}
+
+  /* Food row adapt */
+  .food-row{
+    grid-template-columns:auto 1fr;
+    gap:10px;
+  }
+  .food-row > div:last-child{
+    grid-column:1/-1;
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+  }
+
+  /* Page head stack */
+  .page-head{flex-direction:column;gap:10px}
+  .page-head > div:last-child{align-self:stretch}
+  .page-head > div:last-child .btn{width:100%;justify-content:center}
+
+  /* Table grid: 2 cols */
+  .table-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+  /* Modal fullscreen-ish on mobile */
+  .modal-card{padding:16px;border-radius:14px}
+
+  /* KDS grid single col */
+  #pageRoot [style*="grid-template-columns:repeat(auto-fit"]{
+    grid-template-columns:1fr !important;
+  }
+
+  /* AI Copilot: single col */
+  #pageRoot [style*="grid-template-columns:280px"]{
+    grid-template-columns:1fr !important;
+  }
+
+  /* History: 2-col top panels → 1 col */
+  #pageRoot [style*="grid-template-columns:1fr 1fr"]{
+    grid-template-columns:1fr !important;
+  }
+
+  /* Transactions table: horizontal scroll */
+  .panel > table{min-width:600px}
+  .panel{overflow-x:auto}
+
+  /* Lock card padding */
+  .lock-card{padding:24px 18px}
+}
+
+/* ═══════════════════════════════════════
+   DESKTOP LARGE — 4-col stats
+════════════════════════════════════════*/
+@media(min-width:901px){
+  .grid.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+
+<!-- STAFF LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div style="font-size:40px;margin-bottom:8px">🔐</div>
+    <div style="font-size:11px;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:1px">TapTable Operations</div>
+    <h2 style="margin:4px 0 6px;font-size:20px;font-weight:900">Restaurant Staff Login</h2>
+    <p style="color:var(--muted);font-size:12.5px;margin:0 0 16px">
+      Enter staff access PIN to manage live orders, kitchen tickets &amp; dining bills.
+    </p>
+    <form onsubmit="handleStaffAuth(event)">
+      <input type="password" id="staffPinInput" class="pin-inp" maxlength="4" placeholder="••••" autofocus required>
+      <button type="submit" class="btn" style="width:100%;justify-content:center;padding:13px">
+        Sign In to POS Terminal ➔
+      </button>
+      <div style="margin-top:12px;font-size:11.5px;color:var(--muted)">
+        Staff PIN: <strong style="color:var(--green)">1234</strong> · Manager PIN: <strong style="color:var(--green)">5678</strong>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="app">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+      <!-- Hamburger (mobile only) -->
+      <button class="hamburger-btn" id="hamburgerBtn" onclick="window.TapOwner.toggleSidebar()" aria-label="Open menu">☰</button>
+      <div class="brand">
+        <img id="topbarLogo" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=120&q=80" class="brand-logo-img" alt="Restaurant Logo">
+        <div style="min-width:0">
+          <div class="brand-title">
+            <span id="topbarTitle">The Green Table</span>
+          </div>
+          <div class="brand-sub" id="topbarSub">Fine Dining · Bar · Indore</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div class="live-pill" title="Synchronized with customer tables in real-time">
+        <span class="live-dot"></span>
+        <span class="live-pill-text">Tables &amp; Razorpay Synced</span>
+      </div>
+
+      <button class="sound-toggle-btn" onclick="window.TapOwner.toggleSound()">
+        <span id="soundIcon">🔔</span>
+        <span class="sound-text" id="soundText">Sound ON</span>
+      </button>
+
+      <span class="role-badge" id="roleBadge">Staff Terminal</span>
+
+      <button class="btn secondary" onclick="window.TapOwner.lock()">🔒 Lock</button>
+    </div>
+  </header>
+
+  <!-- Sidebar overlay (mobile backdrop) -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="window.TapOwner.closeSidebar()"></div>
+
+  <!-- Layout -->
+  <div class="layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="mainSidebar">
+      <div class="side-label">Operations</div>
+      <button class="nav active" data-page="overview" onclick="window.TapOwner.switchPage('overview')">
+        <div class="nav-left"><span class="ico">📊</span><span>Overview</span></div>
+      </button>
+      <button class="nav" data-page="orders" onclick="window.TapOwner.switchPage('orders')">
+        <div class="nav-left"><span class="ico">🛎️</span><span>Live Orders</span></div>
+        <span class="nav-badge" id="orderCountBadge">0</span>
+      </button>
+      <button class="nav" data-page="kitchen" onclick="window.TapOwner.switchPage('kitchen')">
+        <div class="nav-left"><span class="ico">👨‍🍳</span><span>Kitchen Display (KDS)</span></div>
+        <span class="nav-badge" id="kdsCountBadge" style="background:#fee2e2;color:#b91c1c">0</span>
+      </button>
+      <button class="nav" data-page="tables" onclick="window.TapOwner.switchPage('tables')">
+        <div class="nav-left"><span class="ico">🪑</span><span>Dining Tables</span></div>
+      </button>
+
+      <div class="side-label">Management</div>
+      <button class="nav" data-page="transactions" onclick="window.TapOwner.switchPage('transactions')">
+        <div class="nav-left"><span class="ico">🧾</span><span>Bills &amp; Razorpay</span></div>
+      </button>
+      <button class="nav" data-page="menu" onclick="window.TapOwner.switchPage('menu')">
+        <div class="nav-left"><span class="ico">🍽️</span><span>Menu &amp; Prices</span></div>
+      </button>
+      <button class="nav" data-page="ai_copilot" onclick="window.TapOwner.switchPage('ai_copilot')" style="color:#7c3aed">
+        <div class="nav-left"><span class="ico">🤖</span><span>TapAI Copilot</span></div>
+      </button>
+      <button class="nav" data-page="history" onclick="window.TapOwner.switchPage('history')" style="color:#0369a1">
+        <div class="nav-left"><span class="ico">📅</span><span>Sales History</span></div>
+      </button>
+
+      <div class="sidebar-nfc-box">
+        <div style="font-size:11px;font-weight:800;color:#166534">NFC DINING SYSTEM</div>
+        <div style="font-size:11px;color:#166534;margin-top:4px;line-height:1.4">
+          Each NFC tag links to its table number. Customers order &amp; pay via Razorpay directly from their seats.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Root -->
+    <main class="main" id="pageRoot">
+      <!-- Injected via JavaScript -->
+    </main>
+  </div>
+
+  <!-- Bottom Nav (mobile) -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="bnav-item active" data-page="overview" onclick="window.TapOwner.switchPage('overview')">
+      <span class="ico">📊</span>
+      <span>Overview</span>
+    </button>
+    <button class="bnav-item" data-page="orders" onclick="window.TapOwner.switchPage('orders')">
+      <span class="ico">🛎️</span>
+      <span>Orders</span>
+      <span class="bnav-badge" id="bnavOrderBadge" style="display:none">0</span>
+    </button>
+    <button class="bnav-item" data-page="kitchen" onclick="window.TapOwner.switchPage('kitchen')">
+      <span class="ico">👨‍🍳</span>
+      <span>Kitchen</span>
+      <span class="bnav-badge" id="bnavKdsBadge" style="display:none">0</span>
+    </button>
+    <button class="bnav-item" data-page="menu" onclick="window.TapOwner.switchPage('menu')">
+      <span class="ico">🍽️</span>
+      <span>Menu</span>
+    </button>
+    <button class="bnav-item" data-page="tables" onclick="window.TapOwner.switchPage('tables')">
+      <span class="ico">🪑</span>
+      <span>Tables</span>
+    </button>
+  </nav>
+</div>
+
+<!-- BILL & RECEIPT MODAL -->
+<div id="billModalContainer" class="modal-overlay">
+  <div class="modal-card" id="billModalRoot">
+    <!-- Populated dynamically via viewOrderDetails() -->
+  </div>
+</div>
+
+<!-- ADD / EDIT FOOD ITEM MODAL -->
+<div id="itemModalContainer" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="itemModalTitle">Add Food Item</h3>
+      <button class="modal-close" onclick="window.TapOwner.closeItemModal()">✕</button>
+    </div>
+    <form onsubmit="window.TapOwner.saveFoodItem(event)">
+      <input type="hidden" id="editFoodItemId">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div style="grid-column:1/-1">
+          <label style="font-size:12px;font-weight:800;color:var(--muted)">Dish Name</label>
+          <input type="text" id="foodNameInp" required placeholder="e.g. Wood-fired Truffle Pizza" style="padding:10px;border:1.5px solid var(--line);border-radius:10px;width:100%;margin-top:4px">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;color:var(--muted)">Category</label>
+          <select id="foodCategoryInp" style="padding:10px;border:1.5px solid var(--line);border-radius:10px;width:100%;margin-top:4px">
+            <option value="Cafe Specials">Cafe Specials</option>
+            <option value="Starters">Starters</option>
+            <option value="Main Course">Main Course</option>
+            <option value="Bar &amp; Drinks">Bar &amp; Drinks</option>
+            <option value="Desserts">Desserts</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;color:var(--muted)">Food Type</label>
+          <select id="foodVegInp" style="padding:10px;border:1.5px solid var(--line);border-radius:10px;width:100%;margin-top:4px">
+            <option value="true">Veg ▣</option>
+            <option value="false">Non-Veg ▲</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;color:var(--muted)">Actual Price (MRP ₹)</label>
+          <input type="number" id="foodActualPriceInp" required min="1" placeholder="349" oninput="window.TapOwner.calcPricePreview()" style="padding:10px;border:1.5px solid var(--line);border-radius:10px;width:100%;margin-top:4px">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;color:var(--muted)">Discounted Price (₹)</label>
+          <input type="number" id="foodDiscountPriceInp" required min="1" placeholder="299" oninput="window.TapOwner.calcPricePreview()" style="padding:10px;border:1.5px solid var(--line);border-radius:10px;width:100%;margin-top:4px">
+        </div>
+        <div style="grid-column:1/-1;background:#f0fdf4;border:1px solid #bbf7d0;padding:10px 14px;border-radius:10px;font-size:12.5px;color:#166534" id="ownerPricePreview">
+          Special savings badge: <strong>Save ₹50 (14% OFF)</strong>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;color:var(--muted)">Emoji Symbol</label>
+          <input type="text" id="foodEmojiInp" value="🍽️" maxlength="2" style="padding:10px;border:1.5px solid var(--line);border-radius:10px;width:100%;margin-top:4px">
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;color:var(--muted)">Photo URL (Optional)</label>
+          <input type="url" id="foodImgInp" placeholder="https://images.unsplash.com/..." style="padding:10px;border:1.5px solid var(--line);border-radius:10px;width:100%;margin-top:4px">
+        </div>
+        <div style="grid-column:1/-1">
+          <label style="font-size:12px;font-weight:800;color:var(--muted)">Ingredients &amp; Description</label>
+          <textarea id="foodDescInp" rows="2" placeholder="e.g. San Marzano tomatoes, buffalo mozzarella, fresh basil" style="padding:10px;border:1.5px solid var(--line);border-radius:10px;width:100%;margin-top:4px"></textarea>
+        </div>
+        <div style="grid-column:1/-1;margin-top:6px">
+          <button type="submit" class="btn" style="width:100%;justify-content:center;padding:12px">
+            Save Food Item
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toastRoot"></div>
+
+<script>
+/**
+ * TapTable Restaurant Owner & Staff Dashboard
+ * Mobile-first responsive version
+ */
+(function(){
+  const STORAGE_KEY = 'taptable_saas_store_v5';
+  const SYNC_CHANNEL = 'taptable_live_sync';
+  const bc = ('BroadcastChannel' in window) ? new BroadcastChannel(SYNC_CHANNEL) : null;
+
+  const urlParams = new URLSearchParams(window.location.search);
+  let activeRestId = urlParams.get('rest') || urlParams.get('r') || 'green_table';
+  let currentPage = 'overview';
+  let soundEnabled = true;
+
+  let store = loadStore();
+  let activeRestaurant = (store.restaurants && store.restaurants[activeRestId]) || getDefaultRestaurants()[activeRestId] || getDefaultRestaurants()['green_table'];
+
+  const money = n => '₹' + Number(n||0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+  function getDefaultRestaurants(){
+    return {
+      'green_table': {
+        id: 'green_table',
+        name: 'The Green Table & Lounge',
+        subtitle: 'Fine Dining · Bar · Indore',
+        logo: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=120&q=80',
+        primaryColor: '#186343',
+        tagline: 'Fresh flavours · Artisan dining',
+        tablesCount: 16
+      },
+      'urban_brew': {
+        id: 'urban_brew',
+        name: 'Urban Brew Cafe & Roastery',
+        subtitle: 'Artisan Coffee & Bakery · Bangalore',
+        logo: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=120&q=80',
+        primaryColor: '#854d0e',
+        tagline: 'Freshly roasted single origin beans & bakes',
+        tablesCount: 12
+      },
+      'spice_route': {
+        id: 'spice_route',
+        name: 'Spice Route Royal Kitchen',
+        subtitle: 'Royal Mughlai & Kebabs · Delhi',
+        logo: 'https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=120&q=80',
+        primaryColor: '#991b1b',
+        tagline: 'Legacy handi biryanis & clay oven kebabs',
+        tablesCount: 20
+      }
+    };
+  }
+
+  function getDefaultSeed(){
+    return {
+      restaurants: getDefaultRestaurants(),
+      menuItems: [
+        { id: 1, restId: 'green_table', name: 'Wood-fired Margherita Pizza', category: 'Cafe Specials', originalPrice: 349, price: 299, emoji: '🍕', img: 'https://images.unsplash.com/photo-1604382355076-af4b0eb60143?auto=format&fit=crop&w=600&q=80', desc: 'San Marzano tomato base, fresh buffalo mozzarella, aromatic basil & olive oil', veg: true, badge: '14% OFF', available: true },
+        { id: 2, restId: 'green_table', name: 'Gourmet Truffle & Cheese Burger', category: 'Cafe Specials', originalPrice: 299, price: 249, emoji: '🍔', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80', desc: 'Char-grilled patty with melted cheddar, caramelized onions, truffle aioli', veg: true, badge: 'Bestseller', available: true },
+        { id: 3, restId: 'green_table', name: 'Creamy Alfredo Penne Pasta', category: 'Cafe Specials', originalPrice: 320, price: 279, emoji: '🍝', img: 'https://images.unsplash.com/photo-1621996346565-e3d5d6281691?auto=format&fit=crop&w=600&q=80', desc: 'Penne in rich garlic parmesan cream sauce with herb mushrooms & olives', veg: true, badge: '13% OFF', available: true },
+        { id: 4, restId: 'green_table', name: 'Loaded Peri-Peri Cheese Fries', category: 'Cafe Specials', originalPrice: 220, price: 189, emoji: '🍟', img: 'https://images.unsplash.com/photo-1576107232684-1279f3908594?auto=format&fit=crop&w=600&q=80', desc: 'Crispy skin-on french fries with peri-peri spices & warm liquid cheese', veg: true, badge: 'Hot Pick', available: true },
+        { id: 6, restId: 'green_table', name: 'Smoky Tandoori Paneer Tikka', category: 'Starters', originalPrice: 310, price: 260, emoji: '🍢', img: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80', desc: 'Marinated cottage cheese charred in tandoor with bell peppers & chutney', veg: true, badge: 'Signature', available: true },
+        { id: 9, restId: 'green_table', name: 'Shahi Butter Paneer Makhani', category: 'Main Course', originalPrice: 340, price: 290, emoji: '🍛', img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=600&q=80', desc: 'Velvety cashew & tomato gravy with fresh cottage cheese & cream', veg: true, badge: 'House Favorite', available: true },
+        { id: 13, restId: 'green_table', name: 'Fresh Mint Virgin Mojito', category: 'Bar & Drinks', originalPrice: 190, price: 160, emoji: '🍹', img: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=600&q=80', desc: 'Muddled fresh mint leaves, lime wedges, cane sugar & sparkling soda', veg: true, badge: 'Bar Favorite', available: true },
+        { id: 16, restId: 'green_table', name: 'Sizzling Chocolate Brownie Sundae', category: 'Desserts', originalPrice: 250, price: 210, emoji: '🍨', img: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=80', desc: 'Warm fudge brownie on sizzling plate with vanilla gelato & hot fudge', veg: true, badge: 'Bestseller', available: true },
+        { id: 101, restId: 'urban_brew', name: 'Artisan Pour-Over Ethiopian Roast', category: 'Bar & Drinks', originalPrice: 260, price: 210, emoji: '☕', img: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80', desc: 'Single origin Yirgacheffe with floral jasmine and bergamot notes', veg: true, badge: 'Bestseller', available: true },
+        { id: 102, restId: 'urban_brew', name: 'Double Belgian Dark Chocolate Waffle', category: 'Cafe Specials', originalPrice: 310, price: 259, emoji: '🧇', img: 'https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=600&q=80', desc: 'Crispy malted waffle with 70% dark Belgian ganache & toasted almonds', veg: true, badge: '16% OFF', available: true },
+        { id: 103, restId: 'urban_brew', name: 'Smashed Hass Avocado & Truffle Bagel', category: 'Cafe Specials', originalPrice: 290, price: 239, emoji: '🥯', img: 'https://images.unsplash.com/photo-1588137378633-dea1336ce1e2?auto=format&fit=crop&w=600&q=80', desc: 'Toasted sesame bagel with guacamole, pickled radish and micro-greens', veg: true, badge: '18% OFF', available: true },
+        { id: 104, restId: 'urban_brew', name: 'Iced Caramel Macchiato Frappe', category: 'Bar & Drinks', originalPrice: 240, price: 199, emoji: '🥤', img: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=600&q=80', desc: 'Chilled espresso whipped with organic cream and fleur de sel caramel', veg: true, badge: '17% OFF', available: true },
+        { id: 105, restId: 'urban_brew', name: 'Wild Berry Crumble Tart', category: 'Desserts', originalPrice: 230, price: 189, emoji: '🥧', img: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80', desc: 'Butter shortcrust loaded with blueberries, raspberries and clotted cream', veg: true, available: true },
+        { id: 201, restId: 'spice_route', name: 'Dum Handi Veg Dum Biryani', category: 'Main Course', originalPrice: 380, price: 320, emoji: '🍚', img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80', desc: 'Layered sealed clay pot basmati with fresh kewra water, saffron & burani raita', veg: true, badge: 'Royal Special', available: true },
+        { id: 202, restId: 'spice_route', name: 'Murgh Malai Reshmi Tikka', category: 'Starters', originalPrice: 420, price: 359, emoji: '🍗', img: 'https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?auto=format&fit=crop&w=600&q=80', desc: 'Charcoal charred chicken tenders marinated in cardamom, cashew cream & cheese', veg: false, badge: '15% OFF', available: true },
+        { id: 203, restId: 'spice_route', name: 'Slow-Simmered Dal Bukhara', category: 'Main Course', originalPrice: 340, price: 289, emoji: '🥘', img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80', desc: 'Overnight 18-hour simmered black lentils finished with smoked churned butter', veg: true, badge: '15% OFF', available: true },
+        { id: 204, restId: 'spice_route', name: 'Paneer Angara Claypot Sizzler', category: 'Starters', originalPrice: 360, price: 309, emoji: '🍢', img: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80', desc: 'Spiced cottage cheese charred over glowing embers with mint dip', veg: true, badge: 'Bestseller', available: true },
+        { id: 205, restId: 'spice_route', name: 'Royal Kesar Pista Matka Kulfi', category: 'Desserts', originalPrice: 190, price: 149, emoji: '🍨', img: 'https://images.unsplash.com/photo-1505394033641-40c6ad1178d7?auto=format&fit=crop&w=600&q=80', desc: 'Traditional slow-reduced milk kulfi set in earthen pots with Iranian saffron', veg: true, badge: '22% OFF', available: true },
+        { id: 206, restId: 'spice_route', name: 'Rooh Afza Royal Sherbet Cooler', category: 'Bar & Drinks', originalPrice: 160, price: 120, emoji: '🍹', img: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=600&q=80', desc: 'Rose essence refresher with basil seeds, fresh lemon juice & crushed ice', veg: true, badge: '25% OFF', available: true }
+      ],
+      orders: [
+        {
+          id: 'ORD-1049',
+          restId: 'green_table',
+          table: 4,
+          customerName: 'Guest (Table 04)',
+          items: [
+            { id: 1, name: 'Wood-fired Margherita Pizza', qty: 1, price: 299 },
+            { id: 13, name: 'Fresh Mint Virgin Mojito', qty: 2, price: 160 }
+          ],
+          subtotal: 619,
+          tax: 31,
+          total: 650,
+          status: 'Cooking',
+          payment: 'Paid',
+          method: 'Razorpay (UPI)',
+          razorpayPaymentId: 'pay_RZP98231LK',
+          time: '7 mins ago',
+          note: 'Less ice in mojitos, extra oregano'
+        }
+      ],
+      transactions: [
+        {
+          id: 'TXN-8849',
+          restId: 'green_table',
+          order: 'ORD-1049',
+          table: 4,
+          amount: 650,
+          method: 'Razorpay (UPI)',
+          status: 'Paid',
+          razorpayId: 'pay_RZP98231LK',
+          time: '7 mins ago'
+        }
+      ]
+    };
+  }
+
+  function loadStore(){
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        const parsed = JSON.parse(raw);
+        const seed = getDefaultSeed();
+        if(!parsed.menuItems || !parsed.menuItems.some(x => x.restId === 'urban_brew')){
+          parsed.menuItems = [...(parsed.menuItems || []), ...seed.menuItems.filter(x => x.restId !== 'green_table')];
+          saveStore(parsed);
+        }
+        return parsed;
+      }
+    } catch(e){}
+    return getDefaultSeed();
+  }
+
+  function saveStore(s){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch(e){}
+  }
+
+  function broadcast(type, payload){
+    if(bc) bc.postMessage({ type, payload, timestamp: Date.now() });
+  }
+
+  // Auth
+  window.handleStaffAuth = function(e){
+    e.preventDefault();
+    const pin = document.getElementById('staffPinInput').value;
+    if(pin === '1234' || pin === '5678' || pin === '9999'){
+      document.getElementById('lockScreen').style.display = 'none';
+      sessionStorage.setItem('taptable_staff_auth', 'true');
+      const role = pin === '5678' ? 'Store Manager' : 'Staff Terminal';
+      document.getElementById('roleBadge').textContent = role;
+      showToast(`✓ Signed in as ${role}`);
+    } else {
+      showToast('❌ Invalid Staff PIN! (Default is 1234)');
+    }
+  };
+
+  // Sidebar drawer
+  function toggleSidebar(){
+    const sb = document.getElementById('mainSidebar');
+    const ov = document.getElementById('sidebarOverlay');
+    sb.classList.toggle('open');
+    ov.classList.toggle('open');
+  }
+  function closeSidebar(){
+    document.getElementById('mainSidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('open');
+  }
+
+  function init(){
+    if(sessionStorage.getItem('taptable_staff_auth') === 'true'){
+      document.getElementById('lockScreen').style.display = 'none';
+    }
+    checkDailyReset();
+    scheduleMidnightReset();
+    updateTopbar();
+    renderPage();
+    updateBadges();
+
+    if(window.TapSupabase){
+      Promise.all([
+        window.TapSupabase.getOrders(activeRestaurant.id),
+        window.TapSupabase.getMenuItems(activeRestaurant.id),
+        window.TapSupabase.getRestaurants()
+      ]).then(([sbOrders, sbMenu, sbRestaurants]) => {
+        if(sbOrders && sbOrders.length > 0) store.orders = sbOrders;
+        if(sbMenu && sbMenu.length > 0) store.menuItems = sbMenu;
+        if(sbRestaurants && Object.keys(sbRestaurants).length > 0){
+          store.restaurants = sbRestaurants;
+          activeRestaurant = store.restaurants[activeRestId] || activeRestaurant;
+        }
+        updateTopbar();
+        renderPage();
+        updateBadges();
+      }).catch(e => console.warn('Supabase fetch:', e));
+
+      window.TapSupabase.subscribeToOrders(activeRestaurant.id, {
+        onInsert: function(newOrder){
+          store.orders = store.orders || [];
+          if(!store.orders.some(o => o.id === newOrder.id)){
+            store.orders.unshift(newOrder);
+            if(soundEnabled){
+              if(window.TapSupabase.playOrderChime) window.TapSupabase.playOrderChime();
+              else playChime();
+            }
+            showToast(`🛎️ New Order ${newOrder.id} from Table ${newOrder.table}!`);
+            renderPage();
+            updateBadges();
+          }
+        },
+        onUpdate: function(updated){
+          store.orders = store.orders || [];
+          const idx = store.orders.findIndex(o => o.id === updated.id);
+          if(idx >= 0){
+            store.orders[idx].status = updated.status;
+            store.orders[idx].payment = updated.payment;
+            store.orders[idx].method = updated.payment_method || store.orders[idx].method;
+            renderPage();
+            updateBadges();
+          }
+        }
+      });
+
+      window.TapSupabase.subscribeToMenu(activeRestaurant.id, function(){
+        window.TapSupabase.getMenuItems(activeRestaurant.id).then(items => {
+          if(items){ store.menuItems = items; renderPage(); }
+        });
+      });
+    }
+
+    if(bc){
+      bc.onmessage = function(ev){
+        if(!ev.data) return;
+        store = loadStore();
+        if(ev.data.type === 'NEW_ORDER'){
+          if(soundEnabled) playChime();
+          showToast(`🛎️ New Order ${ev.data.payload?.order?.id} from Table ${ev.data.payload?.order?.table}!`);
+        } else if(ev.data.type === 'ORDER_STATUS_CHANGED'){
+          showToast(`🍳 Table ${ev.data.payload?.table} order status: ${ev.data.payload?.status}`);
+        } else if(ev.data.type === 'PAYMENT_MARKED_PAID'){
+          showToast(`💳 Payment received for Order ${ev.data.payload?.orderId}!`);
+        } else if(ev.data.type === 'CALL_WAITER'){
+          if(soundEnabled) playChime();
+          showToast(`🔔 Table ${ev.data.payload?.table} requested: ${ev.data.payload?.type || 'Assistance'}`);
+        }
+        renderPage();
+        updateBadges();
+      };
+    }
+  }
+
+  function updateTopbar(){
+    store = loadStore();
+    activeRestaurant = (store.restaurants && store.restaurants[activeRestId]) || getDefaultRestaurants()[activeRestId] || getDefaultRestaurants()['green_table'];
+    document.getElementById('topbarLogo').src = activeRestaurant.logo || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=120&q=80';
+    document.getElementById('topbarTitle').textContent = activeRestaurant.name;
+    document.getElementById('topbarSub').textContent = `${activeRestaurant.subtitle} · ${activeRestaurant.tablesCount || 16} Tables`;
+  }
+
+  function updateBadges(){
+    store = loadStore();
+    const orders = (store.orders || []).filter(o => !o.restId || o.restId === activeRestaurant.id);
+    const activeOrders = orders.filter(o => !['Served','Cancelled'].includes(o.status));
+    const kdsOrders = orders.filter(o => ['Accepted','Cooking','Preparing','Ready','Prepared'].includes(o.status));
+
+    document.getElementById('orderCountBadge').textContent = activeOrders.length;
+    document.getElementById('kdsCountBadge').textContent = kdsOrders.length;
+
+    // Bottom nav badges
+    const bnavO = document.getElementById('bnavOrderBadge');
+    const bnavK = document.getElementById('bnavKdsBadge');
+    if(bnavO){ bnavO.textContent = activeOrders.length; bnavO.style.display = activeOrders.length > 0 ? 'flex' : 'none'; }
+    if(bnavK){ bnavK.textContent = kdsOrders.length; bnavK.style.display = kdsOrders.length > 0 ? 'flex' : 'none'; }
+  }
+
+  function renderPage(){
+    store = loadStore();
+    const root = document.getElementById('pageRoot');
+    if(currentPage === 'overview') root.innerHTML = renderOverview();
+    else if(currentPage === 'orders') root.innerHTML = renderOrders();
+    else if(currentPage === 'kitchen') root.innerHTML = renderKitchen();
+    else if(currentPage === 'tables') root.innerHTML = renderTables();
+    else if(currentPage === 'transactions') root.innerHTML = renderTransactions();
+    else if(currentPage === 'menu') root.innerHTML = renderMenu();
+    else if(currentPage === 'ai_copilot') root.innerHTML = renderAiCopilot();
+    else if(currentPage === 'history') root.innerHTML = renderHistory();
+  }
+
+  function renderOverview(){
+    const orders = (store.orders || []).filter(o => !o.restId || o.restId === activeRestaurant.id);
+    const totalRev = orders.filter(o => o.payment === 'Paid').reduce((s,o)=>s+o.total,0);
+    const activeWaiting = orders.filter(o => !['Served','Cancelled'].includes(o.status));
+    const historyCount = loadHistory().filter(h => h.restId === activeRestaurant.id).length;
+    const todayStr = getTodayStr();
+    const [ty,tm,td] = todayStr.split('-');
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const todayDisplay = `${months[parseInt(tm,10)-1]} ${parseInt(td,10)}, ${ty}`;
+
+    return `
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Real-Time Terminal</div>
+          <h1>${activeRestaurant.name} · Operations Hub</h1>
+          <p class="sub">${activeRestaurant.subtitle} · Live NFC Table Orders &amp; Razorpay Settlements</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:7px 14px;font-size:12px;font-weight:800;color:#15803d">
+            📅 Today: ${todayDisplay}
+          </div>
+          ${historyCount > 0 ? `<button class="mini-btn" style="font-size:11.5px" onclick="window.TapOwner.switchPage('history')">📊 ${historyCount} day(s) of history →</button>` : ''}
+        </div>
+      </div>
+
+      <div class="grid stats">
+        <div class="stat">
+          <div class="stat-top"><span>Revenue</span><span>💰</span></div>
+          <div class="stat-value">${money(totalRev)}</div>
+          <div class="stat-foot">✓ Razorpay + Cash</div>
+        </div>
+        <div class="stat">
+          <div class="stat-top"><span>Kitchen Orders</span><span>👨‍🍳</span></div>
+          <div class="stat-value">${activeWaiting.length}</div>
+          <div class="stat-foot">Currently cooking</div>
+        </div>
+        <div class="stat">
+          <div class="stat-top"><span>Total Orders</span><span>📦</span></div>
+          <div class="stat-value">${orders.length}</div>
+          <div class="stat-foot">All dining tables</div>
+        </div>
+        <div class="stat">
+          <div class="stat-top"><span>NFC Tables</span><span>📶</span></div>
+          <div class="stat-value">${activeRestaurant.tablesCount || 16}</div>
+          <div class="stat-foot">Chip links active</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Active Orders (Awaiting Prep or Service)</h2>
+          <button class="mini-btn" onclick="window.TapOwner.switchPage('orders')">View All ➔</button>
+        </div>
+        <div class="order-list">
+          ${activeWaiting.slice(0, 5).map(o => renderOrderRow(o)).join('') || '<div style="padding:30px;text-align:center;color:var(--muted)">No orders waiting right now. All tables clear!</div>'}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderOrders(){
+    const orders = (store.orders || []).filter(o => !o.restId || o.restId === activeRestaurant.id);
+    return `
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Order Queue</div>
+          <h1>Live Orders Stream (${orders.length})</h1>
+          <p class="sub">Incoming customer orders with table numbers, Razorpay status &amp; chef notes.</p>
+        </div>
+      </div>
+      <div class="order-list">
+        ${orders.map(o => renderOrderRow(o)).join('') || '<div style="padding:40px;text-align:center;color:var(--muted)">No orders recorded yet.</div>'}
+      </div>
+    `;
+  }
+
+  function renderOrderRow(o){
+    const isPrepared = (o.status === 'Prepared' || o.status === 'Ready');
+    const isDone = isPrepared || o.status === 'Served';
+    const displayStatus = isPrepared ? '✓ Order Prepared' : o.status;
+    const nextText = {
+      'Accepted': 'Start Cooking ♨',
+      'Cooking': 'Mark Done ✓',
+      'Preparing': 'Mark Done ✓',
+      'Ready': 'Mark Served ➔',
+      'Prepared': 'Mark Served ➔',
+      'Served': 'Completed'
+    }[o.status] || 'Update';
+
+    return `
+      <div class="order-row" style="${isPrepared ? 'border-color:#86efac;background:#fcfdfa' : ''}">
+        <div>
+          <div class="order-id">${o.id} · Table ${String(o.table).padStart(2,'0')}</div>
+          <div class="muted">${o.time} · <strong>${o.method || 'Online'}</strong> ${o.razorpayPaymentId ? `<span style="color:#2563eb">(${o.razorpayPaymentId})</span>` : ''}</div>
+          ${o.note ? `<div class="cust-note-box">⚠️ Chef Note: "${escapeHtml(o.note)}"</div>` : ''}
+        </div>
+        <div class="row-right">
+          <div class="amount">${money(o.total)}</div>
+          <span class="status ${isDone ? 'green' : ''}">${displayStatus}</span>
+        </div>
+        <div class="muted" style="grid-column:1/-1">
+          ${(o.items||[]).map(i => `${i.qty}× ${escapeHtml(i.name)}`).join(' · ')}
+        </div>
+        <div class="order-row-bottom">
+          <span>
+            ${o.payment === 'Paid'
+              ? `<span class="status green">✓ Razorpay Settled</span>`
+              : `<span class="status" style="background:#fef3c7;color:#92400e">⌛ Cash Pending</span>`}
+          </span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="mini-btn bill" onclick="window.TapOwner.viewOrderDetails('${o.id}')">🧾 Bill</button>
+            ${o.payment === 'Pending' ? `<button class="mini-btn" style="background:#fef3c7;color:#b45309" onclick="window.TapOwner.collectCash('${o.id}')">💵 Cash</button>` : ''}
+            ${o.status !== 'Served' ? `<button class="mini-btn primary" onclick="window.TapOwner.advanceStatus('${o.id}')">${nextText}</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderKitchen(){
+    const orders = (store.orders || []).filter(o => (!o.restId || o.restId === activeRestaurant.id) && ['Accepted','Cooking','Preparing','Ready','Prepared'].includes(o.status));
+    return `
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Kitchen Operations</div>
+          <h1>Kitchen Display System (KDS)</h1>
+          <p class="sub">Grouped order tickets for line chefs with customer notes and cook statuses.</p>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">
+        ${orders.map(o => {
+          const isPrepared = (o.status === 'Prepared' || o.status === 'Ready');
+          const statusDisplay = isPrepared ? '✓ Order Prepared' : o.status;
+          const borderColor = isPrepared ? '#16a34a' : (o.status === 'Cooking' ? '#f59e0b' : '#cbd5e1');
+          const nextBtnText = o.status === 'Accepted'
+            ? 'Start Cooking ♨'
+            : (o.status === 'Cooking' || o.status === 'Preparing')
+              ? 'Mark Done ✓'
+              : 'Mark Served ➔';
+
+          return `
+          <div class="panel" style="border:2px solid ${borderColor};margin-bottom:0;${isPrepared ? 'background:#f0fdf4;' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <strong style="font-size:16px">Table ${String(o.table).padStart(2,'0')} (${o.id})</strong>
+              <span class="status ${isPrepared ? 'green' : ''}">${statusDisplay}</span>
+            </div>
+            ${isPrepared ? `<div style="background:#dcfce7;border:1px solid #86efac;color:#15803d;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;margin-bottom:10px">✓ Order Prepared — Ready for Table Service</div>` : ''}
+            ${o.note ? `<div class="cust-note-box" style="margin-bottom:10px;width:100%">⚠️ Note: "${escapeHtml(o.note)}"</div>` : ''}
+            <div style="margin:10px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:8px 0">
+              ${(o.items||[]).map(i => `
+                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:13.5px">
+                  <span><strong>${i.qty}×</strong> ${escapeHtml(i.name)}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="mini-btn bill" style="flex:1" onclick="window.TapOwner.viewOrderDetails('${o.id}')">KOT / Bill</button>
+              <button class="btn ${isPrepared ? 'primary' : ''}" style="flex:2;justify-content:center" onclick="window.TapOwner.advanceStatus('${o.id}')">
+                ${nextBtnText}
+              </button>
+            </div>
+          </div>
+        `;}).join('') || '<div style="grid-column:1/-1;padding:50px;text-align:center;color:var(--muted)">Kitchen queue is completely clear! All tickets served.</div>'}
+      </div>
+    `;
+  }
+
+  function renderTables(){
+    const count = activeRestaurant.tablesCount || 16;
+    const orders = (store.orders || []).filter(o => !o.restId || o.restId === activeRestaurant.id);
+    let tablesHtml = '';
+    for(let t = 1; t <= count; t++){
+      const activeO = orders.find(o => o.table === t && !['Served','Cancelled'].includes(o.status));
+      tablesHtml += `
+        <div class="table-card ${activeO ? 'occupied' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="table-no">Table ${String(t).padStart(2,'0')}</span>
+            <span class="muted" style="font-size:10px">NFC Active</span>
+          </div>
+          <div class="table-amt">${activeO ? money(activeO.total) : 'Available'}</div>
+          <div class="muted" style="margin-bottom:8px;font-size:12px">
+            <span class="status ${activeO ? 'blue' : 'green'}" style="padding:2px 7px">
+              ${activeO ? `${activeO.status} (${activeO.id})` : '● Ready'}
+            </span>
+          </div>
+          <div style="display:flex;gap:6px">
+            ${activeO ? `<button class="mini-btn bill" style="flex:1" onclick="window.TapOwner.viewOrderDetails('${activeO.id}')">🧾 Bill</button>` : ''}
+            <button class="mini-btn" style="flex:1" onclick="window.TapOwner.openCustomerWindowForTable(${t})">📱 Menu</button>
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Dining Floor</div>
+          <h1>Dining Tables &amp; NFC Floor Plan</h1>
+          <p class="sub">${count} Dining Tables mapped to NFC tags for ${activeRestaurant.name}.</p>
+        </div>
+      </div>
+      <div class="table-grid">${tablesHtml}</div>
+    `;
+  }
+
+  function renderTransactions(){
+    const txns = (store.transactions || []).filter(t => !t.restId || t.restId === activeRestaurant.id);
+    const rzpSum = txns.filter(t => t.status === 'Paid' && String(t.method).includes('Razorpay')).reduce((s,t) => s + t.amount, 0);
+    return `
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Financial Ledger</div>
+          <h1>Razorpay Settlements &amp; Billing</h1>
+          <p class="sub">Verified online payments and counter cash collections.</p>
+        </div>
+      </div>
+      <div class="grid stats" style="grid-template-columns:repeat(2,1fr)">
+        <div class="stat">
+          <div class="stat-top"><span>Razorpay Collected</span><span>🛡️</span></div>
+          <div class="stat-value">${money(rzpSum)}</div>
+          <div class="stat-foot">Automated settlement</div>
+        </div>
+        <div class="stat">
+          <div class="stat-top"><span>Total Receipts</span><span>🧾</span></div>
+          <div class="stat-value">${txns.length}</div>
+          <div class="stat-foot">Digital + Cash</div>
+        </div>
+      </div>
+      <div class="panel" style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px">
+          <thead>
+            <tr style="border-bottom:1px solid var(--line);color:var(--muted);text-align:left;font-size:11.5px">
+              <th style="padding:10px 6px">Order / ID</th>
+              <th style="padding:10px 6px">Table</th>
+              <th style="padding:10px 6px">Time</th>
+              <th style="padding:10px 6px">Method</th>
+              <th style="padding:10px 6px">Razorpay ID</th>
+              <th style="padding:10px 6px">Amount</th>
+              <th style="padding:10px 6px">Status</th>
+              <th style="padding:10px 6px">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${txns.map(t => {
+              const relatedOrder = (store.orders || []).find(o => o.id === t.order || o.id === t.id);
+              const isOrderPrepared = relatedOrder && (relatedOrder.status === 'Prepared' || relatedOrder.status === 'Ready' || relatedOrder.status === 'Served');
+              const statusText = t.status === 'Paid' ? (isOrderPrepared ? 'Paid · Prepared' : 'Paid') : (isOrderPrepared ? 'Pending · Prepared' : 'Pending');
+              const statusClass = t.status === 'Paid' ? 'green' : (isOrderPrepared ? 'blue' : '');
+              return `
+              <tr style="border-bottom:1px solid #f1f4ee">
+                <td style="padding:12px 6px"><strong>${t.order || t.id}</strong></td>
+                <td style="padding:12px 6px">Table ${String(t.table).padStart(2,'0')}</td>
+                <td style="padding:12px 6px">${t.time}</td>
+                <td style="padding:12px 6px"><strong>${t.method}</strong></td>
+                <td style="padding:12px 6px"><code style="background:#eff6ff;color:#1e40af;padding:2px 6px;border-radius:4px">${t.razorpayId || '—'}</code></td>
+                <td style="padding:12px 6px"><strong>${money(t.amount)}</strong></td>
+                <td style="padding:12px 6px"><span class="status ${statusClass}">${statusText}</span></td>
+                <td style="padding:12px 6px">
+                  <button class="mini-btn bill" onclick="window.TapOwner.viewOrderDetails('${t.order || t.id}')">Receipt</button>
+                </td>
+              </tr>
+            `;}).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderMenu(){
+    const items = (store.menuItems || []).filter(i => !i.restId || i.restId === activeRestaurant.id);
+    return `
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Menu Catalogue</div>
+          <h1>Menu &amp; Pricing (${activeRestaurant.name})</h1>
+          <p class="sub">Set Actual Price (MRP) vs Discounted Price, toggle availability, and edit dishes.</p>
+        </div>
+        <div>
+          <button class="btn" onclick="window.TapOwner.openItemModal()">＋ Add Food Item</button>
+        </div>
+      </div>
+      <div class="food-list">
+        ${items.map(i => {
+          const actual = i.originalPrice || (i.price + 40);
+          const selling = i.price;
+          const savings = actual - selling;
+          const pct = Math.round((savings / actual) * 100);
+          return `
+            <div class="food-row">
+              <div class="food-emoji">
+                ${i.img ? `<img src="${i.img}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">` : ''}
+                <span>${i.emoji || '🍽️'}</span>
+              </div>
+              <div>
+                <div style="font-weight:850;font-size:14px">
+                  ${escapeHtml(i.name)}
+                  ${i.veg ? '<span style="color:#16a34a;font-size:10.5px">▣ VEG</span>' : '<span style="color:#dc2626;font-size:10.5px">▲ NON-VEG</span>'}
+                </div>
+                <div class="muted" style="margin-top:2px;font-size:12px">${i.category} · ${escapeHtml(i.desc || '')}</div>
+                <div style="margin-top:4px">
+                  <span class="price-tag">${money(selling)}</span>
+                  ${actual > selling ? `<span class="price-orig">${money(actual)}</span><span class="discount-badge">Save ₹${savings} (${pct}% OFF)</span>` : ''}
+                  ${i.available !== false ? '' : '<span class="status red" style="margin-left:8px">Sold Out</span>'}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <button class="switch ${i.available !== false ? 'on' : ''}" title="Toggle in stock / sold out" onclick="window.TapOwner.toggleItemAvailability(${i.id})"></button>
+                <button class="mini-btn" onclick="window.TapOwner.openItemModal(${i.id})">Edit</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderAiCopilot(){
+    const orders = (store.orders || []).filter(o => !o.restId || o.restId === activeRestaurant.id);
+    const totalRev = orders.filter(o => o.payment === 'Paid').reduce((s,o)=>s+o.total,0);
+    return `
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Restaurant Intelligence</div>
+          <h1>TapAI Restaurant Copilot</h1>
+          <p class="sub">AI advisor analyzing live table sales, kitchen wait times &amp; diner upsells for ${activeRestaurant.name}.</p>
+        </div>
+      </div>
+      <div style="display:grid;gap:16px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+          <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px">
+            <h4 style="margin:0 0 10px;font-size:13px;color:#6b21a8">⚡ Operations Signals</h4>
+            <div style="font-size:12px;color:var(--muted)">Settled Volume</div>
+            <strong style="font-size:19px;color:var(--ink)">${money(totalRev)}</strong>
+            <div style="margin-top:12px;font-size:12px;color:var(--muted)">Active Tables</div>
+            <strong style="font-size:19px;color:var(--ink)">${orders.filter(o=>!['Served','Cancelled'].includes(o.status)).length} Dining</strong>
+            <div style="margin-top:16px;font-size:12px;font-weight:800;color:#6b21a8">Quick Questions</div>
+            <div style="display:grid;gap:6px;margin-top:8px">
+              <button class="mini-btn" style="text-align:left;padding:8px" onclick="window.TapOwner.askAi('Suggest high-margin drink combos for tonight')">🍹 Suggest Combos</button>
+              <button class="mini-btn" style="text-align:left;padding:8px" onclick="window.TapOwner.askAi('How can we reduce kitchen wait times during dinner rush?')">⏱ Reduce Wait Times</button>
+              <button class="mini-btn" style="text-align:left;padding:8px" onclick="window.TapOwner.askAi('Draft a promotional WhatsApp message for regular guests')">📢 Draft Promo</button>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:400px">
+            <div style="padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px">
+              <span style="font-size:22px">🤖</span>
+              <div>
+                <strong style="color:#581c87">TapAI Restaurant Advisor</strong>
+                <div style="font-size:11px;color:#7e22ce">Active for ${activeRestaurant.name}</div>
+              </div>
+            </div>
+            <div id="aiChatBody" style="flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px">
+              <div style="background:#f3e8ff;color:#3b0764;padding:12px 14px;border-radius:14px;max-width:90%;line-height:1.5">
+                Hello Staff! I am your TapAI Copilot for <strong>${activeRestaurant.name}</strong>. Today you have processed <strong>${orders.length} orders</strong> with <strong>${money(totalRev)}</strong> in revenue. How can I assist you?
+              </div>
+            </div>
+            <form style="padding:12px 14px;border-top:1px solid var(--line);display:flex;gap:8px" onsubmit="window.TapOwner.handleAiSubmit(event)">
+              <input type="text" id="aiOwnerInp" placeholder="Ask AI: e.g. Analyze popular starters..." style="flex:1;padding:9px 12px;border:1px solid var(--line);border-radius:10px;min-width:0">
+              <button type="submit" class="btn purple">Ask</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function viewOrderDetails(orderId){
+    store = loadStore();
+    const o = (store.orders || []).find(x => x.id === orderId) || (store.transactions || []).find(x => (x.order === orderId || x.id === orderId));
+    if(!o){ showToast('Order details not found.'); return; }
+
+    const items = o.items || [{ name: 'Dining Order Bill', qty: 1, price: o.amount || o.total }];
+    const subtotal = o.subtotal || items.reduce((s,i)=>s+(i.price*i.qty),0);
+    const tax = o.tax || Math.round(subtotal * 0.05);
+    const grandTotal = o.total || o.amount || (subtotal + tax);
+    const isPrepared = (o.status === 'Prepared' || o.status === 'Ready' || o.status === 'Served');
+    const displayStatus = (o.status === 'Prepared' || o.status === 'Ready') ? 'Order Prepared ✓' : (o.status || 'Accepted');
+    const paymentText = o.payment === 'Paid'
+      ? `✓ Paid via ${o.method} ${isPrepared ? '· Prepared' : ''}`
+      : `⌛ Cash Payment Pending ${isPrepared ? '(Order Prepared)' : 'at Table'}`;
+
+    const modal = document.getElementById('billModalContainer');
+    const root = document.getElementById('billModalRoot');
+
+    root.innerHTML = `
+      <div id="printableBillArea">
+        <div class="modal-header">
+          <div>
+            <div style="font-size:11px;font-weight:800;color:var(--green);text-transform:uppercase">Official Dining Receipt</div>
+            <h3 style="margin:2px 0 0">${escapeHtml(activeRestaurant.name)}</h3>
+            <div style="font-size:12px;color:var(--muted)">${activeRestaurant.subtitle}</div>
+          </div>
+          <button class="modal-close" onclick="window.TapOwner.closeBillModal()">✕</button>
+        </div>
+
+        <div style="background:#f8faf6;border:1px dashed #cbd5e1;padding:12px 14px;border-radius:12px;margin-bottom:12px;font-size:12.5px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span>Bill ID: <strong>${o.id || o.order}</strong></span>
+            <span>Table: <strong>Table ${String(o.table).padStart(2,'0')}</strong></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;color:var(--muted)">
+            <span>Time: ${o.time || 'Today'}</span>
+            <span style="color:#15803d;font-weight:800">Status: ${displayStatus}</span>
+          </div>
+          ${o.razorpayPaymentId ? `<div style="margin-top:4px;color:#2563eb;font-size:11.5px">Razorpay ID: <strong>${o.razorpayPaymentId}</strong></div>` : ''}
+        </div>
+
+        ${o.note ? `<div class="cust-note-box" style="margin-bottom:12px;width:100%">⚠️ Chef Note: "${escapeHtml(o.note)}"</div>` : ''}
+
+        <table style="width:100%;border-collapse:collapse;font-size:13px;margin:10px 0">
+          <thead>
+            <tr style="border-bottom:1px solid #e2e8f0;color:var(--muted);font-size:11px;text-align:left">
+              <th style="padding:6px 0">Item</th>
+              <th style="padding:6px;text-align:center">Qty</th>
+              <th style="padding:6px 0;text-align:right">Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${items.map(i => `
+              <tr style="border-bottom:1px solid #f1f5f9">
+                <td style="padding:8px 0"><strong>${escapeHtml(i.name)}</strong></td>
+                <td style="padding:8px;text-align:center">${i.qty}</td>
+                <td style="padding:8px 0;text-align:right">${money(i.price * i.qty)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div style="border-top:1.5px solid var(--line);padding-top:10px;margin-top:10px;font-size:13px;display:grid;gap:6px">
+          <div style="display:flex;justify-content:space-between;color:var(--muted)">
+            <span>Food Subtotal</span><span>${money(subtotal)}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;color:var(--muted)">
+            <span>GST (5%)</span><span>${money(tax)}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-weight:900;font-size:16px;border-top:1px solid var(--line);padding-top:8px">
+            <span>Grand Total</span><span style="color:var(--green)">${money(grandTotal)}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:4px">
+            <span style="color:var(--muted)">Payment Mode:</span>
+            <strong>${paymentText}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px">
+        <button class="btn" style="justify-content:center" onclick="window.print()">🖨️ Print Bill</button>
+        ${o.payment === 'Pending' ? `
+          <button class="btn" style="background:#f59e0b;color:#000;justify-content:center" onclick="window.TapOwner.collectCash('${o.id}');window.TapOwner.closeBillModal()">
+            💵 Collect Cash
+          </button>
+        ` : `
+          <button class="btn secondary" style="justify-content:center" onclick="window.TapOwner.closeBillModal()">Close</button>
+        `}
+      </div>
+    `;
+    modal.style.display = 'grid';
+  }
+
+  function closeBillModal(){
+    document.getElementById('billModalContainer').style.display = 'none';
+  }
+
+  function openItemModal(id){
+    store = loadStore();
+    document.getElementById('editFoodItemId').value = id || '';
+    if(id){
+      const item = (store.menuItems || []).find(x => x.id === id);
+      if(!item) return;
+      document.getElementById('itemModalTitle').textContent = `Edit Dish: ${item.name}`;
+      document.getElementById('foodNameInp').value = item.name;
+      document.getElementById('foodCategoryInp').value = item.category || 'Cafe Specials';
+      document.getElementById('foodVegInp').value = item.veg ? 'true' : 'false';
+      document.getElementById('foodActualPriceInp').value = item.originalPrice || (item.price + 40);
+      document.getElementById('foodDiscountPriceInp').value = item.price;
+      document.getElementById('foodEmojiInp').value = item.emoji || '🍽️';
+      document.getElementById('foodImgInp').value = item.img || '';
+      document.getElementById('foodDescInp').value = item.desc || '';
+    } else {
+      document.getElementById('itemModalTitle').textContent = 'Add Food Item with Actual & Discounted Price';
+      document.getElementById('foodNameInp').value = '';
+      document.getElementById('foodActualPriceInp').value = '349';
+      document.getElementById('foodDiscountPriceInp').value = '299';
+      document.getElementById('foodEmojiInp').value = '🍕';
+      document.getElementById('foodImgInp').value = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80';
+      document.getElementById('foodDescInp').value = '';
+    }
+    calcPricePreview();
+    document.getElementById('itemModalContainer').style.display = 'grid';
+  }
+
+  function closeItemModal(){
+    document.getElementById('itemModalContainer').style.display = 'none';
+  }
+
+  function calcPricePreview(){
+    const actual = parseFloat(document.getElementById('foodActualPriceInp').value) || 0;
+    const discount = parseFloat(document.getElementById('foodDiscountPriceInp').value) || 0;
+    const box = document.getElementById('ownerPricePreview');
+    if(actual > discount && discount > 0){
+      const diff = actual - discount;
+      const pct = Math.round((diff / actual) * 100);
+      box.innerHTML = `Special savings badge: <strong>Save ₹${diff} (${pct}% OFF)</strong>`;
+      box.style.color = '#15803d';
+    } else {
+      box.innerHTML = `No discount (Selling price equals MRP).`;
+      box.style.color = '#b45309';
+    }
+  }
+
+  function saveFoodItem(e){
+    e.preventDefault();
+    store = loadStore();
+    const editId = document.getElementById('editFoodItemId').value;
+    const name = document.getElementById('foodNameInp').value.trim();
+    const category = document.getElementById('foodCategoryInp').value;
+    const veg = document.getElementById('foodVegInp').value === 'true';
+    const actualPrice = parseFloat(document.getElementById('foodActualPriceInp').value) || 0;
+    const discountPrice = parseFloat(document.getElementById('foodDiscountPriceInp').value) || 0;
+    const emoji = document.getElementById('foodEmojiInp').value.trim() || '🍽️';
+    const img = document.getElementById('foodImgInp').value.trim();
+    const desc = document.getElementById('foodDescInp').value.trim();
+    const diff = Math.max(0, actualPrice - discountPrice);
+    const pct = actualPrice > 0 ? Math.round((diff / actualPrice) * 100) : 0;
+    const badge = pct > 0 ? `${pct}% OFF` : 'Special';
+    store.menuItems = store.menuItems || [];
+    if(editId){
+      const idx = store.menuItems.findIndex(x => x.id === parseInt(editId,10));
+      if(idx >= 0){ store.menuItems[idx] = { ...store.menuItems[idx], name, category, veg, originalPrice: actualPrice, price: discountPrice, emoji, img, desc, badge }; }
+    } else {
+      const newId = Math.max(0, ...store.menuItems.map(x => x.id || 0)) + 1;
+      store.menuItems.push({ id: newId, restId: activeRestaurant.id, name, category, veg, originalPrice: actualPrice, price: discountPrice, emoji, img, desc, badge, available: true });
+    }
+    saveStore(store);
+    broadcast('MENU_UPDATED', {});
+    if(window.TapSupabase){ const savedItem = store.menuItems.find(x => x.name === name); if(savedItem) window.TapSupabase.saveMenuItem(savedItem); }
+    closeItemModal();
+    renderPage();
+    showToast(`✓ Saved "${name}" with Actual Price: ₹${actualPrice} & Discounted: ₹${discountPrice}`);
+  }
+
+  function advanceStatus(orderId){
+    store = loadStore();
+    const order = (store.orders || []).find(o => o.id === orderId);
+    if(!order) return;
+    const seq = ['Accepted', 'Cooking', 'Prepared', 'Served'];
+    let idx = seq.indexOf(order.status);
+    if(order.status === 'Preparing') idx = 1;
+    if(order.status === 'Ready') idx = 2;
+    if(idx >= 0 && idx < seq.length - 1){
+      const next = seq[idx + 1];
+      order.status = next;
+      saveStore(store);
+      broadcast('ORDER_STATUS_CHANGED', { orderId: order.id, status: next, table: order.table });
+      if(window.TapSupabase) window.TapSupabase.updateOrderStatus(order.id, next);
+      renderPage();
+      updateBadges();
+      showToast(next === 'Prepared' ? `✓ Order ${order.id} marked as Prepared!` : `Order ${order.id} updated to ${next}!`);
+    }
+  }
+
+  function collectCash(orderId){
+    store = loadStore();
+    const order = (store.orders || []).find(o => o.id === orderId);
+    if(order){
+      order.payment = 'Paid';
+      const txn = (store.transactions || []).find(t => t.order === orderId || t.id === orderId);
+      if(txn) txn.status = 'Paid';
+      saveStore(store);
+      broadcast('PAYMENT_MARKED_PAID', { orderId: order.id });
+      if(window.TapSupabase) window.TapSupabase.recordPayment(order.id, 'Cash', null);
+      renderPage();
+      showToast(`✓ Collected cash for ${order.id}. Order marked Paid!`);
+    }
+  }
+
+  function toggleItemAvailability(id){
+    store = loadStore();
+    const item = (store.menuItems || []).find(x => x.id === id);
+    if(item){
+      item.available = (item.available === false) ? true : false;
+      saveStore(store);
+      broadcast('MENU_UPDATED', {});
+      if(window.TapSupabase) window.TapSupabase.toggleMenuItemAvailability(item.id, item.available);
+      renderPage();
+      showToast(`${item.name} is now ${item.available ? 'In Stock' : 'Sold Out'}`);
+    }
+  }
+
+  function switchPage(pageKey){
+    currentPage = pageKey;
+    document.querySelectorAll('.nav').forEach(b => b.classList.toggle('active', b.dataset.page === currentPage));
+    document.querySelectorAll('.bnav-item').forEach(b => b.classList.toggle('active', b.dataset.page === currentPage));
+    renderPage();
+    closeSidebar();
+    window.scrollTo(0,0);
+  }
+
+  function openCustomerWindow(){
+    window.open(`cs menu supabase.html?rest=${activeRestaurant.id}&table=4`, '_blank');
+  }
+
+  function openCustomerWindowForTable(tableNo){
+    window.open(`cs menu supabase.html?rest=${activeRestaurant.id}&table=${tableNo}`, '_blank');
+  }
+
+  function toggleSound(){
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundIcon').textContent = soundEnabled ? '🔔' : '🔕';
+    document.getElementById('soundText').textContent = soundEnabled ? 'Sound ON' : 'Muted';
+    showToast(soundEnabled ? 'Chime alerts enabled' : 'Chime alerts muted');
+  }
+
+  function playChime(){
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+      osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.5);
+    } catch(e){}
+  }
+
+  function lock(){
+    sessionStorage.removeItem('taptable_staff_auth');
+    document.getElementById('lockScreen').style.display = 'flex';
+  }
+
+  function askAi(prompt){
+    const inp = document.getElementById('aiOwnerInp');
+    if(inp){ inp.value = prompt; handleAiSubmit(new Event('submit')); }
+  }
+
+  function handleAiSubmit(e){
+    e.preventDefault();
+    const inp = document.getElementById('aiOwnerInp');
+    const msg = inp.value.trim();
+    if(!msg) return;
+    const chat = document.getElementById('aiChatBody');
+    chat.innerHTML += `<div style="background:#581c87;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;max-width:85%;align-self:flex-end">${escapeHtml(msg)}</div>`;
+    inp.value = '';
+    chat.scrollTop = chat.scrollHeight;
+    setTimeout(() => {
+      let reply = '';
+      if(msg.includes('Combos') || msg.includes('drink')){ reply = `<strong>Recommended High-Margin Beverage Bundling:</strong><br>Diners who order the <em>Wood-fired Margherita Pizza</em> have an 82% conversion rate when shown a prompt for the <em>Fresh Mint Virgin Mojito</em> at ₹160. Create a "Pizza + Cooler" combo to add ₹160 to average ticket size!`; }
+      else if(msg.includes('Wait Times') || msg.includes('times')){ reply = `<strong>Kitchen Throughput Advice:</strong><br>Prep common toppings before 7 PM rush. Because guests pay immediately via Razorpay, tables turn around 12 minutes faster than traditional check-signing!`; }
+      else { reply = `Based on your live orders, your kitchen is running smoothly with active tickets under 15 minutes. All Razorpay payments are verified automatically.`; }
+      chat.innerHTML += `<div style="background:#f3e8ff;color:#3b0764;padding:10px 14px;border-radius:12px;font-size:13px;max-width:85%">${reply}</div>`;
+      chat.scrollTop = chat.scrollHeight;
+    }, 450);
+  }
+
+  function showToast(msg){
+    const root = document.getElementById('toastRoot');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+    root.appendChild(toast);
+    setTimeout(() => toast.remove(), 3200);
+  }
+
+  function escapeHtml(s){
+    return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ── Daily Reset & Sales History ──
+  const HISTORY_KEY = 'taptable_daily_history_v1';
+  const LAST_RESET_KEY = 'taptable_last_reset_date';
+
+  function getTodayStr(){
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function getDisplayDate(dateStr){
+    if(!dateStr) return 'Unknown Date';
+    const [y,m,d] = dateStr.split('-');
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${months[parseInt(m,10)-1]} ${parseInt(d,10)}, ${y}`;
+  }
+
+  function loadHistory(){
+    try { const raw = localStorage.getItem(HISTORY_KEY); return raw ? JSON.parse(raw) : []; } catch(e){ return []; }
+  }
+
+  function saveHistory(h){
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); } catch(e){}
+  }
+
+  function archiveTodayAndReset(){
+    store = loadStore();
+    const today = getTodayStr();
+    const restOrders = (store.orders || []).filter(o => !o.restId || o.restId === activeRestaurant.id);
+    const restTxns   = (store.transactions || []).filter(t => !t.restId || t.restId === activeRestaurant.id);
+    const paidOrders = restOrders.filter(o => o.payment === 'Paid');
+    const totalRevenue = paidOrders.reduce((s,o) => s + (o.total||0), 0);
+    const rzpRevenue   = paidOrders.filter(o => String(o.method||'').includes('Razorpay')).reduce((s,o) => s + (o.total||0), 0);
+    const cashRevenue  = paidOrders.filter(o => String(o.method||'').includes('Cash')).reduce((s,o) => s + (o.total||0), 0);
+    const history = loadHistory();
+    const filtered = history.filter(h => h.date !== today);
+    filtered.unshift({ date: today, restId: activeRestaurant.id, restName: activeRestaurant.name, orders: JSON.parse(JSON.stringify(restOrders)), transactions: JSON.parse(JSON.stringify(restTxns)), summary: { totalOrders: restOrders.length, paidOrders: paidOrders.length, totalRevenue, rzpRevenue, cashRevenue, avgOrderValue: paidOrders.length > 0 ? Math.round(totalRevenue / paidOrders.length) : 0, topItems: getTopItems(restOrders) } });
+    saveHistory(filtered.slice(0, 60));
+    store.orders = (store.orders || []).filter(o => o.restId && o.restId !== activeRestaurant.id);
+    store.transactions = (store.transactions || []).filter(t => t.restId && t.restId !== activeRestaurant.id);
+    saveStore(store);
+    localStorage.setItem(LAST_RESET_KEY, today);
+    showToast(`📅 Day archived for ${getDisplayDate(today)}. Fresh day started!`);
+    renderPage();
+    updateBadges();
+  }
+
+  function getTopItems(orders){
+    const counts = {};
+    (orders || []).forEach(o => { (o.items || []).forEach(i => { counts[i.name] = (counts[i.name] || 0) + (i.qty || 1); }); });
+    return Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0,5).map(([name,qty]) => ({name,qty}));
+  }
+
+  function checkDailyReset(){
+    const today = getTodayStr();
+    const lastReset = localStorage.getItem(LAST_RESET_KEY);
+    if(lastReset && lastReset !== today){ archiveTodayAndReset(); }
+    else if(!lastReset){ localStorage.setItem(LAST_RESET_KEY, today); }
+  }
+
+  function scheduleMidnightReset(){
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
+    setTimeout(() => { archiveTodayAndReset(); scheduleMidnightReset(); }, midnight - now);
+  }
+
+  let historySelectedDate = null;
+
+  function renderHistory(){
+    const history = loadHistory().filter(h => h.restId === activeRestaurant.id);
+    if(history.length === 0){
+      return `
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Historical Records</div>
+            <h1>📅 Daily Sales History</h1>
+            <p class="sub">Day-by-day breakdown of orders, revenue, and top-selling dishes.</p>
+          </div>
+          <div>
+            <button class="btn secondary" onclick="window.TapOwner.manualArchiveAndReset()">📦 Archive Today &amp; Reset</button>
+          </div>
+        </div>
+        <div class="panel" style="text-align:center;padding:60px 20px">
+          <div style="font-size:48px;margin-bottom:16px">📅</div>
+          <div style="font-size:18px;font-weight:900;margin-bottom:8px">No History Yet</div>
+          <div style="color:var(--muted);font-size:13.5px">Sales history is saved automatically at the end of each business day (midnight).<br>You can also manually archive today using the button above.</div>
+        </div>
+      `;
+    }
+    const selectedEntry = historySelectedDate ? history.find(h => h.date === historySelectedDate) : history[0];
+    if(!historySelectedDate && history[0]) historySelectedDate = history[0].date;
+    const s = selectedEntry ? selectedEntry.summary : {};
+
+    return `
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Historical Records</div>
+          <h1>📅 Daily Sales History</h1>
+          <p class="sub">${history.length} day(s) on record for ${activeRestaurant.name}.</p>
+        </div>
+        <div>
+          <button class="btn secondary" onclick="window.TapOwner.manualArchiveAndReset()">📦 Archive Today &amp; Reset</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
+        ${history.map(h => `
+          <button onclick="window.TapOwner.selectHistoryDate('${h.date}')" style="padding:8px 14px;border-radius:10px;border:1.5px solid ${h.date===selectedEntry?.date ? 'var(--green)' : 'var(--line)'};background:${h.date===selectedEntry?.date ? 'var(--green)' : '#fff'};color:${h.date===selectedEntry?.date ? '#fff' : 'var(--ink)'};font-size:12.5px;font-weight:800;cursor:pointer">
+            ${getDisplayDate(h.date)}${h.date===getTodayStr() ? ' <span style="font-size:10px;opacity:0.8">(today)</span>' : ''}
+          </button>
+        `).join('')}
+      </div>
+      ${selectedEntry ? `
+        <div class="grid stats">
+          <div class="stat"><div class="stat-top"><span>Total Revenue</span><span>💰</span></div><div class="stat-value">${money(s.totalRevenue||0)}</div><div class="stat-foot">Razorpay + Cash</div></div>
+          <div class="stat"><div class="stat-top"><span>Razorpay</span><span>🛡️</span></div><div class="stat-value">${money(s.rzpRevenue||0)}</div><div class="stat-foot">Online payments</div></div>
+          <div class="stat"><div class="stat-top"><span>Cash</span><span>💵</span></div><div class="stat-value">${money(s.cashRevenue||0)}</div><div class="stat-foot">Counter cash</div></div>
+          <div class="stat"><div class="stat-top"><span>Total Orders</span><span>📦</span></div><div class="stat-value">${s.totalOrders||0}</div><div class="stat-foot">Avg ₹${s.avgOrderValue||0}/order</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:20px">
+          <div class="panel" style="margin-bottom:0">
+            <div class="panel-head"><h2>🏆 Top Selling Items</h2></div>
+            ${(s.topItems||[]).length === 0 ? '<div style="color:var(--muted);padding:20px;text-align:center">No items data</div>' : `<div style="display:grid;gap:8px">${(s.topItems||[]).map((item,i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:${i===0?'#f0fdf4':'#fafafa'};border-radius:10px;border:1px solid var(--line)"><span style="font-weight:800;font-size:13px">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)} ${escapeHtml(item.name)}</span><span style="background:var(--green2);color:var(--green);padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800">${item.qty} sold</span></div>`).join('')}</div>`}
+          </div>
+          <div class="panel" style="margin-bottom:0">
+            <div class="panel-head"><h2>📊 Order Breakdown</h2></div>
+            <div style="display:grid;gap:8px">
+              ${(() => { const ords = selectedEntry.orders || []; const statuses = ['Served','Prepared','Cooking','Accepted','Cancelled']; return statuses.map(st => { const cnt = ords.filter(o => o.status === st).length; if(cnt === 0) return ''; const colors = {Served:'#15803d',Prepared:'#2563eb',Cooking:'#b45309',Accepted:'#6b21a8',Cancelled:'#991b1b'}; return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#fafafa;border-radius:10px;border:1px solid var(--line)"><span style="font-weight:700;font-size:13px;color:${colors[st]||'var(--ink)'}">${st}</span><span style="font-weight:900;font-size:15px">${cnt}</span></div>`; }).join(''); })()}
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>🧾 Full Order Log — ${getDisplayDate(selectedEntry.date)}</h2>
+            <span style="font-size:12px;color:var(--muted)">${(selectedEntry.orders||[]).length} orders</span>
+          </div>
+          ${(selectedEntry.orders||[]).length === 0 ? '<div style="padding:30px;text-align:center;color:var(--muted)">No orders recorded on this day.</div>' : `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px"><thead><tr style="border-bottom:1px solid var(--line);color:var(--muted);text-align:left;font-size:11.5px"><th style="padding:10px 6px">Order ID</th><th style="padding:10px 6px">Table</th><th style="padding:10px 6px">Time</th><th style="padding:10px 6px">Method</th><th style="padding:10px 6px">Amount</th><th style="padding:10px 6px">Status</th><th style="padding:10px 6px">Payment</th></tr></thead><tbody>${(selectedEntry.orders||[]).map(o => `<tr style="border-bottom:1px solid #f1f4ee"><td style="padding:10px 6px"><strong>${o.id}</strong></td><td style="padding:10px 6px">Table ${String(o.table||'?').padStart(2,'0')}</td><td style="padding:10px 6px">${o.time||'—'}</td><td style="padding:10px 6px">${o.method||'—'}</td><td style="padding:10px 6px"><strong>${money(o.total||0)}</strong></td><td style="padding:10px 6px"><span class="status ${['Served','Prepared'].includes(o.status)?'green':''}">${o.status||'—'}</span></td><td style="padding:10px 6px"><span class="status ${o.payment==='Paid'?'green':''}">${o.payment||'Pending'}</span></td></tr>`).join('')}</tbody></table></div>`}
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function selectHistoryDate(dateStr){ historySelectedDate = dateStr; renderPage(); }
+
+  function manualArchiveAndReset(){
+    if(!confirm("Archive all of today's orders & transactions and start a fresh day? This cannot be undone.")){ return; }
+    archiveTodayAndReset();
+  }
+
+  window.TapOwner = {
+    switchPage, advanceStatus, collectCash, toggleItemAvailability,
+    openItemModal, closeItemModal, calcPricePreview, saveFoodItem,
+    viewOrderDetails, closeBillModal, openCustomerWindow, openCustomerWindowForTable,
+    toggleSound, lock, askAi, handleAiSubmit, selectHistoryDate,
+    manualArchiveAndReset, toggleSidebar, closeSidebar
+  };
+
+  window.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
